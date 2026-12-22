@@ -1,4 +1,25 @@
-body{margin:0;background:#000;color:#eee;font:17px/1.6 -apple-system,Helvetica,Arial,sans-serif}
-main{max-width:720px;margin:0 auto;padding:40px 22px 80px}
-h1,h2{color:#FFC30B;line-height:1.25}h2{font-size:20px;margin-top:32px}a{color:#FFC30B}
-.logo{width:220px;display:block;margin-bottom:24px}.muted{color:#999;font-size:15px}
+@font-face{font-family:Fraunces;src:url(fonts/Fraunces-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/Nunito-SemiBold.woff2) format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/Nunito-ExtraBold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F7FD;color:#14141A;font:17px/1.6 Nunito,-apple-system,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:32px 22px 72px}
+.logo{width:176px;display:block;margin-bottom:40px}
+h1{font:700 40px/1.12 Fraunces,Georgia,serif;margin:0 0 14px;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;font-weight:800;margin:36px 0 10px}
+p{margin:0 0 14px}
+a{color:#9A6B00;overflow-wrap:anywhere}
+.muted{color:#5A6472}
+.staff{display:block;width:100%;height:auto;margin:32px 0 28px}
+.button{display:flex;align-items:center;justify-content:center;min-height:56px;padding:12px 20px;border-radius:16px;background:#14141A;color:#F5C94E;font-size:17px;font-weight:800;text-decoration:none;text-align:center;transition:transform .12s}
+.button:active{transform:scale(.98)}
+.card{background:#fff;border-radius:16px;padding:0 18px;margin:0;list-style:none}
+.card>*{padding:15px 0;margin:0;border-top:1px solid #DFE8F3}
+.card>:first-child{border-top:0}
+.card b{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
+.card i{font:600 12px/1 Nunito,Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#F5C94E;color:#14141A;border-radius:99px;padding:6px 10px}
+.card span{color:#5A6472;font-size:16px}
+a:focus-visible{outline:3px solid #9A6B00;outline-offset:3px;border-radius:6px}
+.button:focus-visible{border-radius:16px}
+@media(min-width:700px){main{padding-top:56px}h1{font-size:52px}}
+@media(prefers-reduced-motion:reduce){.button{transition:none}}
