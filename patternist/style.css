@@ -1,4 +1,4 @@
-body{margin:0;background:#F4F6FF;color:#141A33;font:17px/1.6 -apple-system,"Inter",Helvetica,Arial,sans-serif}
+body{margin:0;background:#FAF8F4;color:#17171A;font:17px/1.6 -apple-system,Helvetica,Arial,sans-serif}
 main{max-width:720px;margin:0 auto;padding:40px 22px 80px}
-h1,h2{color:#2F5CFF;line-height:1.25}h2{font-size:20px;margin-top:32px}a{color:#2F5CFF;font-weight:600}
-.logo{width:96px;height:96px;border-radius:22px;display:block;margin-bottom:20px}.muted{color:#5a6280;font-size:15px}
+h1,h2{line-height:1.25}h1{font-size:36px;letter-spacing:-.01em}h2{font-size:20px;margin-top:32px}a{color:#C93A2B;font-weight:600}
+.logo{width:96px;height:96px;border-radius:22px;display:block;margin-bottom:20px}.muted{color:#66625B;font-size:15px}
