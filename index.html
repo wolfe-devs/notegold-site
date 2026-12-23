@@ -4,6 +4,10 @@
 <p class="muted">NoteGold teaches sight reading for piano.</p>
 <img class="staff" src="staff.svg" alt="The C major scale on the treble staff">
 <a class="button" href="https://apps.apple.com/app/id6847222001">Get NoteGold for iPhone</a>
+<div class="screens">
+<figure><video class="screen" autoplay muted loop playsinline poster="media/practice.jpg" aria-label="NoteGold practice: a note appears on the staff and the matching piano key is pressed"><source src="media/practice.mp4" type="video/mp4"></video><figcaption>Practice in A flat major</figcaption></figure>
+<figure><video class="screen" autoplay muted loop playsinline poster="media/sheet.jpg" aria-label="NoteGold sheet music: Ode to Joy, waiting for each note"><source src="media/sheet.mp4" type="video/mp4"></video><figcaption>Ode to Joy, one note at a time</figcaption></figure>
+</div>
 <h2>What you can do</h2>
 <ul class="card">
 <li><b>Learn</b><span>Guided lessons from middle C</span></li>
@@ -19,4 +23,5 @@
 </div>
 <h2>Legal</h2>
 <div class="card"><p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p></div>
+<script>if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.pause();v.controls=true})</script>
 </main></body></html>
