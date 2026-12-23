@@ -21,5 +21,9 @@ a{color:#9A6B00;overflow-wrap:anywhere}
 .card span{color:#5A6472;font-size:16px}
 a:focus-visible{outline:3px solid #9A6B00;outline-offset:3px;border-radius:6px}
 .button:focus-visible{border-radius:16px}
+.screens{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0 8px}
+figure{margin:0}
+.screen{display:block;width:100%;height:auto;border:1px solid #C9D6E6;border-radius:20px;background:#fff}
+figcaption{color:#5A6472;font-size:15px;line-height:1.4;margin-top:10px}
 @media(min-width:700px){main{padding-top:56px}h1{font-size:52px}}
 @media(prefers-reduced-motion:reduce){.button{transition:none}}

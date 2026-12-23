@@ -1,9 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infinity Board</title><link rel="stylesheet" href="style.css"></head><body><main>
-<img class="logo" src="icon.png" alt="Infinity Board">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infinity Board</title><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head><body><main>
+<img class="logo" src="logo.svg" alt="Infinity Board">
+<div class="zoom">
+<div class="intro">
 <h1>A board with no edges for your thoughts.</h1>
 <p>Infinity Board is an endless canvas. Put a thought anywhere, in any direction and in any font, then zoom out to see the big picture or zoom way in for the details. Write, sketch, stick notes, link ideas with arrows and drop in pictures.</p>
+</div>
+<figure><video class="screen" autoplay muted loop playsinline poster="media/zoom.jpg" aria-label="Zooming into a sunflower on one board, through a planet, a heart and a galaxy"><source src="media/zoom.mp4" type="video/mp4"></video><figcaption>One board. The video starts at 100% and never leaves it.</figcaption></figure>
+<div class="help">
 <h2>Support</h2><p>Questions, bugs or ideas? Email <a href="mailto:wolfedevs@gmail.com">wolfedevs@gmail.com</a> and we'll get back to you.</p>
 <p>Restore Premium: open Infinity Board, tap the gear button at the top right, then "Restore purchases".</p>
 <p>Gestures: tap with two fingers to undo, three fingers to redo, and four fingers to hide or show the buttons. Press and hold anything for copy, paste, duplicate and colors.</p>
 <h2>Legal</h2><p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
+</div>
+</div>
+<script>if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.pause();v.controls=true})</script>
 </main></body></html>
