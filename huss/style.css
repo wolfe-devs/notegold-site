@@ -1,0 +1,23 @@
+@font-face{font-family:Gabarito;src:url(../fonts/Gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f0f7f6;color:#0a2937;font:18px/1.55 Gabarito,-apple-system,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.top{background:#6ccbd6;overflow:hidden}
+.in,main{max-width:900px;margin:0 auto}
+.in{padding:30px 24px 0}
+.logo{width:112px;height:auto;display:block}
+h1{font-size:clamp(58px,15vw,128px);line-height:.88;font-weight:900;letter-spacing:-.02em;margin:34px 0 18px;text-wrap:balance}
+.legal h1{font-size:clamp(44px,10vw,72px);margin-bottom:26px}
+.lead{font-size:21px;line-height:1.4;max-width:34ch;margin:0 0 30px}
+main{padding:44px 24px 80px}
+h2{font-size:26px;line-height:1.15;font-weight:800;margin:44px 0 8px}
+main>h2:first-child{margin-top:0}
+p{margin:0 0 14px;max-width:62ch}
+a{color:inherit;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere}
+.date{color:#43606b}
+.shots{display:flex;gap:16px;align-items:flex-end}
+.shots img{display:block;width:min(46%,300px);height:auto;border:7px solid #0a1318;border-bottom:0;border-radius:30px 30px 0 0}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:16px 0;border-top:2px solid #0a2937}
+dt{font-weight:800;font-size:21px;line-height:1.25}dd{margin:0}
+a:focus-visible{outline:3px solid #d93327;outline-offset:3px}
+@media(max-width:560px){dl div{grid-template-columns:1fr;gap:2px}.shots{gap:10px}.shots img{border-width:5px;border-radius:22px 22px 0 0}}
