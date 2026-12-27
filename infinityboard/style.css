@@ -4,7 +4,7 @@
 body{margin:0;background:#fff;color:#14141A;font:17px/1.6 "Space Grotesk",-apple-system,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:1040px;margin:0 auto;padding:32px 24px 80px}
 .logo{width:230px;display:block;margin-bottom:44px}
-h1{font-size:44px;line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
+h1{font-size:44px;line-height:1.05;margin:0 0 18px;text-wrap:balance}
 h2{font-size:20px;line-height:1.3;margin:36px 0 8px}
 p{margin:0 0 14px;max-width:60ch}
 a{color:#14141A;font-weight:700;overflow-wrap:anywhere}

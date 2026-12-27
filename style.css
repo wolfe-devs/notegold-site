@@ -17,7 +17,7 @@ a{color:#9A6B00;overflow-wrap:anywhere}
 .card>*{padding:15px 0;margin:0;border-top:1px solid #DFE8F3}
 .card>:first-child{border-top:0}
 .card b{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800}
-.card i{font:600 12px/1 Nunito,Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#F5C94E;color:#14141A;border-radius:99px;padding:6px 10px}
+.card i{font:600 13px/1 Nunito,Helvetica,Arial,sans-serif;background:#F5C94E;color:#14141A;border-radius:99px;padding:6px 10px}
 .card span{color:#5A6472;font-size:16px}
 a:focus-visible{outline:3px solid #9A6B00;outline-offset:3px;border-radius:6px}
 .button:focus-visible{border-radius:16px}

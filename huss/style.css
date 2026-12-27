@@ -5,7 +5,7 @@ body{margin:0;background:#f0f7f6;color:#0a2937;font:18px/1.55 Gabarito,-apple-sy
 .in,main{max-width:900px;margin:0 auto}
 .in{padding:30px 24px 0}
 .logo{width:112px;height:auto;display:block}
-h1{font-size:clamp(58px,15vw,128px);line-height:.88;font-weight:900;letter-spacing:-.02em;margin:34px 0 18px;text-wrap:balance}
+h1{font-size:clamp(58px,15vw,128px);line-height:.88;font-weight:900;margin:34px 0 18px;text-wrap:balance}
 .legal h1{font-size:clamp(44px,10vw,72px);margin-bottom:26px}
 .lead{font-size:21px;line-height:1.4;max-width:34ch;margin:0 0 30px}
 main{padding:44px 24px 80px}
