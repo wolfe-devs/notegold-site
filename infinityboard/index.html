@@ -1,5 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infinity Board</title><meta name="theme-color" content="#ffffff"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head><body><main>
-<img class="logo" src="logo.svg" alt="Infinity Board">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infinity Board</title><meta name="description" content="A whiteboard with no edges for iPhone and iPad. Write, sketch, stick notes and link ideas."><meta property="og:type" content="website"><meta property="og:title" content="Infinity Board"><meta property="og:description" content="A board with no edges for your thoughts"><meta property="og:url" content="https://wolfe-devs.github.io/notegold-site/infinityboard/"><meta property="og:image" content="https://wolfe-devs.github.io/notegold-site/infinityboard/media/share.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#30568e"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head><body><header class="sky"><video muted loop playsinline poster="media/sky.jpg" aria-hidden="true" tabindex="-1" preload="none" src="media/sky.mp4"></video><img class="logo" src="logo.svg" alt="Infinity Board"></header><main>
 <div class="zoom">
 <div class="intro">
 <h1>A board with no edges for your thoughts</h1>
@@ -13,5 +12,10 @@
 <h2>Legal</h2><p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
 </div>
 </div>
-<script>if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.pause();v.controls=true})</script>
+<script>
+/* The clouds are a small video, so any phone can play them. They stop when out of view, and stay a picture with Reduce Motion or Low Data. */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,sky=document.querySelector('.sky video');
+if(still)document.querySelectorAll('.screen').forEach(v=>{v.autoplay=false;v.pause();v.controls=true});
+if(!still&&!navigator.connection?.saveData)new IntersectionObserver(([e])=>e.isIntersecting?sky.play().catch(()=>{}):sky.pause()).observe(sky);
+</script>
 </main></body></html>
