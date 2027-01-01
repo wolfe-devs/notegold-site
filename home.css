@@ -61,6 +61,11 @@ body{overflow-x:clip}
 .fermata svg{display:block;width:170px;margin:0 auto 6px}
 .fermata:focus-visible{outline:3px solid #F5C94E;border-radius:12px}
 .end .qr{color:#FFF3D6}.end .qr svg{background:#fff;padding:10px;width:140px;height:140px}
+.story{margin-top:84px}
+.story h2{font:700 clamp(30px,5vw,44px)/1.12 Fraunces,Georgia,serif;margin:0 0 18px}
+.story p{font-size:20px;line-height:1.55;max-width:36em;margin:14px 0 0}
+.story text{font:26px Kalam,"Bradley Hand",cursive;text-anchor:middle;fill:#3F5B86}
+.story .sign{font:30px/1.2 Kalam,"Bradley Hand",cursive;color:#3F5B86}
 .side{display:flex;gap:36px;align-items:center}
 figure{position:relative}
 .countin{position:absolute;inset:0 0 auto;aspect-ratio:600/1192;display:grid;place-items:center;background:#fff;border-radius:20px;font:700 120px/1 Fraunces,Georgia,serif;color:#14141A}

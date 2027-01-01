@@ -73,8 +73,8 @@ G = dict(re.findall(r"const (QUARTER|HALF|FOUR) = '([^']+)'", js))
 FLAG = 'M19 63.2C19 63.2 21.1 55.6 21.1 49.4C21.1 39.4 17 29.9 11.9 21.9C7.8 15.6 4.5 8.7 3.2 1C3 -0.2 2.3 -0.7 1.5 -0.7C0.6 -0.7 0 -0.5 0 0.5V19.6C5.3 20.6 12.9 31.4 15.8 38.2C17 41 17.7 45.5 17.7 50.2C17.7 53.8 17.1 57.6 15.8 61.2C15.6 61.7 15.5 62.1 15.5 62.4C15.5 63.7 16.3 64.4 16.8 64.7C16.9 64.8 17 64.8 17.2 64.8C17.8 64.8 18.7 64.3 19 63.2Z'  # Bravura, the flag of an eighth note with its stem up
 
 
-def ode(bars, cls=''):
-    """Ode to Joy, the first 2 or 4 bars."""
+def ode(bars, cls='', letters=False):
+    """Ode to Joy, the first 2 or 4 bars, with the letters written over the notes if asked."""
     song = [30, 30, 31, 32, 32, 31, 30, 29, 28, 28, 29, 30, 30, 29, 29][:{2: 8, 4: 15}[bars]]
     w, s, beat = 126 + 232 * bars, [], 0
     for i, n in enumerate(song):
@@ -83,6 +83,8 @@ def ode(bars, cls=''):
         if y >= 160:
             s.append(f'<path stroke="{INK}" stroke-width="2.4" d="M{x - 20} 160h40"/>')
         s.append(f'<path fill="{INK}" transform="translate({x - 11.8:.1f} {y})" d="{G["HALF" if long == 2 else "QUARTER"]}"/><path stroke="{INK}" stroke-width="2.4" d="M{x + 10.6:.1f} {y}v-62"/>')
+        if letters:
+            s.append(f'<text x="{x}" y="{44 + i % 3 * 2}">{LET[n % 7]}</text>')
         if long == 1.5:
             s.append(f'<circle cx="{x + 22}" cy="{y - 10 if (n - TREBLE) % 2 == 0 else y}" r="4"/>')
         if long == .5:
@@ -221,6 +223,11 @@ page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
 <h2>Make it look like yours</h2>
 <p>Press a color and the app changes. The color themes come with Premium. The piano keys come in the next update, free: finish a chapter and a new set opens.</p>
 {looks()}
+<section class="story"><h2>Why I made NoteGold</h2>
+{ode(4, 'long', True)}{ode(2, 'short', True)}
+<p>In high school my family couldn’t afford a piano teacher anymore, so I taught myself to read music, and for a long time I wrote the letter name over every note just to get through a page.</p>
+<p>I made NoteGold so you can skip that part.</p>
+<p class="sign">Aaron</p></section>
 <h2>What you get</h2>
 <div class="book full"><div><h3>Free</h3><ul><li>The core lessons, from middle C</li><li>Practice in every key</li><li>Missed notes come back until you know them</li></ul></div><div><h3>Premium</h3><div class="groups">{''.join(f'<section><h4>{t}</h4><ul>{"".join(f"<li>{x}</li>" for x in l)}</ul></section>' for t, l in PREMIUM)}</div></div></div>
 <h2>Common questions</h2>
