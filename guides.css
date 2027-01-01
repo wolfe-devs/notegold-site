@@ -49,6 +49,24 @@
 .links a{display:flex;align-items:center;min-height:44px}
 .links [aria-current]{color:#14141A;text-decoration:none;font-weight:800}
 .site footer{margin-top:40px;font-size:15px;color:#5A6472}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:36px}
+.top .logo{margin:0}
+.top>a:last-child{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#14141A;color:#F5C94E;font-weight:800;text-decoration:none;white-space:nowrap}
+.android{margin:-28px 0 44px}
+.lines svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
+.extras .button{min-width:180px;border:0;cursor:pointer;font-family:inherit}
+.trainer .extras .button{margin:0 0 8px}
+.studio{display:block;width:100%;font-size:15px;color:#5A6472}
+.studio input{display:block;position:static!important;opacity:1!important;width:100%;max-width:420px;height:48px!important;margin-top:4px;padding:0 14px;border:1px solid #8A97A8;border-radius:12px;font:600 17px Nunito,Helvetica,Arial,sans-serif;color:#14141A;cursor:text!important}
+.sheet{background:#fff;border:1px solid #B9C6D6;padding:5% 6%;margin-top:22px}
+.sheet header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:15px}
+.sheet h3{font:700 24px/1.2 Fraunces,Georgia,serif;margin:14px 0 4px}
+.sheet svg{display:block;width:100%;height:auto;margin:10px 0}
+.sheet text{font:800 24px Nunito,Helvetica,Arial,sans-serif;text-anchor:middle;fill:#2F7D4A}
+.site .sheet footer{margin:10px 0 0;font-size:13px}
 @media(min-width:700px) and (hover:hover){.qr{display:block}}
 @media(max-width:520px){.trainer{padding:16px 12px;border-radius:16px}.choices span{padding:0 11px;font-size:15px}.keys{height:170px}.get{padding:22px}.links{columns:1}}
 @media print{.noprint,.get,nav,footer,.home,h1~h2,h1~p:not(.muted),.rows{display:none!important}body{background:#fff}.site main{max-width:none;padding:0}.wide{overflow:visible;padding:0}.chart{min-width:0!important}@page{size:landscape;margin:12mm}}
+@media print{.making{background:#fff}.making .top,.making .maker>:not(.sheets),.making main>:not(.maker){display:none!important}.making .trainer{padding:0;margin:0;background:none}.making .sheet{border:0;padding:0;margin:0;break-after:page;height:250mm;display:flex;flex-direction:column}.making .sheet:last-child{break-after:auto}.making .sheet svg{flex:1;min-height:0}.making .sheet footer{display:block!important}.making .sheet header{display:flex!important}@page sheet{size:portrait;margin:12mm}.making .sheet{page:sheet}}
+
+@media print{.top>a:last-child{display:none}}
