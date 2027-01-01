@@ -219,7 +219,7 @@ page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
 <figure><video class="screen" muted loop playsinline preload="none" width="600" height="1192" data-poster="media/sheet.jpg" aria-label="NoteGold sheet music: Ode to Joy, waiting for each note"><source src="media/sheet.mp4" type="video/mp4"></video><figcaption>Ode to Joy, one note at a time</figcaption></figure>
 </div>
 <h2>Make it look like yours</h2>
-<p>Press a color and the app changes. The color themes come with Premium. The piano keys are free: finish a chapter and the next set opens.</p>
+<p>Press a color and the app changes. The color themes come with Premium. The piano keys come in the next update, free: finish a chapter and a new set opens.</p>
 {looks()}
 <h2>What you get</h2>
 <div class="book full"><div><h3>Free</h3><ul><li>The core lessons, from middle C</li><li>Practice in every key</li><li>Missed notes come back until you know them</li></ul></div><div><h3>Premium</h3><div class="groups">{''.join(f'<section><h4>{t}</h4><ul>{"".join(f"<li>{x}</li>" for x in l)}</ul></section>' for t, l in PREMIUM)}</div></div></div>
