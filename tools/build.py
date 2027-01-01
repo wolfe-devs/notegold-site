@@ -143,6 +143,7 @@ PAGES = {
     'bass-clef-notes.html': 'Bass clef notes',
     'ledger-line-notes.html': 'Ledger line notes',
     'note-naming-worksheets.html': 'Note naming worksheets',
+    'piano-apps-compared.html': 'Piano apps compared',
 }
 
 
@@ -426,6 +427,68 @@ guide('how-to-read-sheet-music.html', "How to Read Sheet Music for Piano: A Begi
 <h2>Should you write the letters in?</h2>
 <p>Write in the ones you keep missing, not all of them. When every note has a letter, your eyes read the letters and skip the notes.</p>
 {get()}''')
+
+# ---------------------------------------------------------------- other apps
+# Every fact about another app comes from its own App Store page or website. Check them all again before changing CHECKED.
+CHECKED = 'January 1, 2027'
+# The yearly price goes up on Jan 18 2027, midnight Pacific. After that, write the new price here and drop the script.
+PRICE = """<span id="price">$4.99 a year until January 17, then $24.99</span><script>if(Date.now()>=1800259200000)document.getElementById('price').textContent='$24.99 a year'</script>"""
+APPS = [('NoteGold', 'Notes on the staff. The ones you miss come back until you know them.', 'PDF, picture, MusicXML or MIDI, with Premium', f'Core lessons and practice in every key are free. Premium is {PRICE}, or one payment for good.'),
+        ('Simply Piano', 'Courses and a song library. Reading sheet music is part of the lessons.', 'Not listed', 'Two free courses. 12-month plans are listed from $95.99 to $149.99.'),
+        ('flowkey', 'Video of a pianist, with the sheet music. The full page shows on a tablet.', 'Not listed', 'Some lessons and classical songs are free. The rest is a monthly or yearly plan.'),
+        ('Synthesia', 'Falling notes, sheet music or both.', 'MIDI, after you unlock it', 'More than 20 songs are free. Its website lists one payment of $39.'),
+        ('Piano Marvel', 'Reading lessons, more than 30,000 songs and a sight reading test.', 'MusicXML, MIDI or audio', 'A free plan with limited lessons and songs. Premium is $129.99 a year.'),
+        ('Note Rush', 'Note flash cards. It listens while you play each one.', 'Not listed. You can make your own note sets.', '$8.99 once.')]
+
+
+def two_views():
+    """The first two bars of Ode to Joy as falling notes and as sheet music."""
+    steps = [2, 2, 3, 4, 4, 3, 2, 1]
+    blocks = ''.join(f'<rect x="{s * 40 + 5}" y="{174 - 24 * i}" width="30" height="20" rx="4" fill="{"#F5C94E" if s % 2 == 0 else "#8FC7C2"}"/>' for i, s in enumerate(steps))
+    white = ''.join(f'<rect x="{i * 40 + .5}" y="200" width="39" height="60" fill="#fff"/>' for i in range(7))
+    black = ''.join(f'<rect x="{x * 40 - 12}" y="200" width="24" height="36" fill="{INK}"/>' for x in (1, 2, 4, 5, 6))
+    return (f'<div class="views"><figure><svg viewBox="0 0 280 260" role="img" aria-label="Ode to Joy as colored blocks that fall onto piano keys"><rect width="280" height="260" fill="{INK}"/>{blocks}{white}{black}</svg><figcaption>Falling notes</figcaption></figure>'
+            f'<figure><div class="paper">{ode(2)}</div><figcaption>Sheet music</figcaption></figure></div>')
+
+
+HEADS = ['App', 'How you learn', 'Your own sheet music', 'What it costs']
+guide('piano-apps-compared.html', 'Piano Apps Compared: Simply Piano, flowkey and Alternatives',
+      'Looking for an alternative to Simply Piano, flowkey or Synthesia? See how six piano apps teach reading, what you can add and what they cost.',
+      f'''<h1>The piano app for reading real sheet music</h1>
+<p class="muted">NoteGold teaches you to read, so you can play from any book, on any piano. Here is how it compares with five other piano apps.</p>
+<table class="apps full"><thead><tr>{''.join(f'<th scope="col">{h}</th>' for h in HEADS)}</tr></thead><tbody>{''.join('<tr><th scope="row">' + a[0] + '</th>' + ''.join(f'<td data-h="{h}">{c}</td>' for h, c in zip(HEADS[1:], a[1:])) + '</tr>' for a in APPS)}</tbody></table>
+<p class="muted small">US prices, checked {CHECKED}. “Not listed” means we didn’t find it on the app’s own page.</p>
+<h2>What NoteGold does for you</h2>
+<div class="why"><img src="media/sheet.jpg" width="600" height="1192" loading="lazy" alt="Ode to Joy in NoteGold, with the next note marked on the staff and on the piano"><ul class="rows">
+<li><b>It knows which notes you miss.</b> Those come back more often until you have them.</li>
+<li><b>Your music goes in.</b> Add a PDF, take a picture of a page, or open a MusicXML or MIDI file.</li>
+<li><b>It waits for you.</b> Play on your own piano, and the music moves on when you press the right key.</li>
+<li><b>Hard songs get easier.</b> Change the key or simplify the piece, then work up to the real one.</li>
+<li><b>It costs less.</b> The core lessons are free. A year of Premium costs less than any other yearly price shown in this table.</li>
+</ul></div>
+<h2>Falling notes or sheet music</h2>
+<p>Here is the start of Ode to Joy twice. Falling notes show you which key comes next, so you can play something right away. Sheet music takes longer to learn, but then you can play from any book, on any piano, with no app.</p>
+{two_views()}
+<h2>NoteGold or Simply Piano?</h2>
+<p>NoteGold is the better pick if reading is what holds you back, or if you want to practice from your own sheets. Simply Piano is built around its courses and its library of popular songs, so choose it if those songs are what keep you going.</p>
+<h2>NoteGold or flowkey?</h2>
+<p>With NoteGold you read the notes yourself, and you can add the pieces you already have. flowkey shows a pianist’s hands next to the music and has its own song library, so it suits people who learn by watching.</p>
+<h2>NoteGold or Synthesia?</h2>
+<p>NoteGold has lessons that teach you the staff one note at a time, and it takes music on paper or in a PDF. Synthesia is known for falling notes. It can show sheet music too, and it’s a good fit if you have a lot of MIDI files.</p>
+<h2>NoteGold or Piano Marvel?</h2>
+<p>Both apps take reading seriously. NoteGold costs less, and you can take a picture of a sheet and play it. Piano Marvel has a much bigger library and a sight reading test, and it has plans for schools.</p>
+<h2>NoteGold or Note Rush?</h2>
+<p>Note Rush is a good flash card game for single notes, and teachers can send note sets to students. NoteGold drills single notes too, then goes on to lessons and whole pieces.</p>
+<h2>Good to know before you download</h2>
+<ul class="rows">
+<li><b>It’s for iPhone and iPad.</b> There is no Android version yet.</li>
+<li><b>Free and Premium.</b> The free version has ads. Adding your own music and playing on your real piano, by MIDI or mic, are part of Premium.</li>
+<li><b>The songs inside are mostly classical.</b> For pop, you add sheets you own.</li>
+</ul>
+<h2>Try reading a few notes</h2>
+{trainer('treble', 'lines', True)}
+{get('Start with one note')}
+<p class="muted small">Facts from {', '.join(f'<a href="{u}" rel="nofollow">{n}</a>' for n, u in [('Simply Piano', 'https://apps.apple.com/us/app/id1019442026'), ('flowkey', 'https://apps.apple.com/us/app/id1020357408'), ('Synthesia', 'https://synthesia.app/'), ('Piano Marvel', 'https://pianomarvel.com/pricing'), ('Note Rush', 'https://apps.apple.com/us/app/id1083801827')])}. The names belong to their owners, who have nothing to do with this page. We make NoteGold.</p>''')
 
 # ---------------------------------------------------------------- for Google
 urls = ['', *PAGES, 'privacy.html', 'terms.html']
