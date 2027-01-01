@@ -1,4 +1,4 @@
-// Note reading practice. Any <div class="trainer" data-clef="treble|bass|both" data-notes="staff|lines|spaces|ledger"> becomes one.
+// Helpers every page has, and the note reading practice: trainer(<div class="trainer" data-clef="treble|bass|both" data-notes="staff|lines|spaces|ledger">).
 // Notes are counted in white keys: C4 (middle C) is 28, D4 is 29 and so on.
 const LETTERS = 'CDEFGAB', SEMIS = [0, 2, 4, 5, 7, 9, 11], ROUND = 10
 const BOTTOM = { treble: 30, bass: 18 } // the bottom line: E4, G2
@@ -7,6 +7,10 @@ const CLEF = {
   bass: 'M20.2 -21C6.2 -21 0 -10.8 0 -3.1C0 3.3 3.4 8.8 9.8 8.8C14.9 8.8 18.3 5.3 18.3 0.3C18.3 -4.8 14.6 -8 10.6 -8C8.5 -8 7.7 -7.4 6.6 -7.4C5.6 -7.4 5.4 -8.1 5.4 -8.9C5.4 -12.1 10.2 -17.9 18.3 -17.9C26.8 -17.9 30.5 -9.6 30.5 3C30.5 11.2 28.7 20.8 23.8 28.5C19 35.9 10.7 42.7 0.8 48.4C0.1 48.8 -0.4 49.2 -0.4 49.8C-0.4 50.3 -0.1 50.8 0.6 50.8C1 50.8 1.5 50.6 2 50.4C12.6 45.2 22.9 39.1 31.4 30C38.3 22.5 42.5 12.7 42.5 2.2C42.5 -11.7 34 -21 20.2 -21ZM50.3 -14.4C47.8 -14.4 45.9 -12.5 45.9 -10C45.9 -7.5 47.8 -5.6 50.3 -5.6C52.8 -5.6 54.7 -7.5 54.7 -10C54.7 -12.5 52.8 -14.4 50.3 -14.4ZM50.4 5.7C47.9 5.7 46.1 7.5 46.1 10C46.1 12.5 47.9 14.3 50.4 14.3C52.9 14.3 54.7 12.5 54.7 10C54.7 7.5 52.9 5.7 50.4 5.7Z',
 }
 const HEAD = 'M17.3 -10C6.6 -10 0 -5.6 0 -0.2C0 5.2 4.6 10 16.5 10C29.6 10 33.8 5.4 33.8 -0.2C33.8 -5.8 24.7 -10 17.3 -10ZM8.9 -5C9.8 -7.8 12.7 -8.2 15.2 -8.2C20.7 -8.2 25.1 -2.3 25.1 2.5C25.1 3 25 3.5 25 4C24.6 6 23.4 7.4 21.4 7.8C20.6 8.1 19.8 8.2 19 8.2C18.2 8.2 17.6 8.1 16.9 7.8C15.5 7.4 14.2 6.7 13.1 5.8C12.5 5.2 11.9 4.6 11.4 4C9.8 2.2 8.6 -0.6 8.6 -3.1C8.6 -3.8 8.7 -4.4 8.9 -5Z'
+
+const QUARTER = 'M7.8 10C14.9 10 23.6 3.4 23.6 -3.4C23.6 -7.4 20.4 -10 15.8 -10C7 -10 0 -3.5 0 3.4C0 7.5 3.4 10 7.8 10Z'
+const HALF = 'M7.8 10C21 10 23.6 -0.7 23.6 -3.4C23.6 -7.4 20.3 -10 15.7 -10C3.8 -10 0 -0.8 0 3.4C0 7.6 3.4 10 7.8 10ZM13.8 3.7C10.2 6.1 7.8 7 6 7C4.3 7 3.4 6.1 2.8 5.1C2.6 4.6 2.3 4.1 2.3 3.5C2.3 1.8 4.1 -0.4 9.6 -3.6C13.6 -5.9 16.1 -6.7 17.7 -6.7C19.2 -6.7 20.1 -6 20.6 -5C20.9 -4.6 21.1 -4.1 21.1 -3.5C21.1 -1.9 19.4 0 13.8 3.7Z'
+const FOUR = 'M29 5.9V-11.2C29 -11.8 28.9 -12.6 28 -12.6C27.3 -12.6 26.9 -12.4 26.4 -11.8L18.8 -2.6C18.5 -2.2 18.1 -1.8 18.1 -0.8V5.9H7.3C13.7 0.5 26.5 -17.7 26.7 -18.6C26.7 -18.7 26.8 -18.8 26.8 -19C26.8 -19.6 26.2 -20.1 25.6 -20.1C24.9 -20.1 21.6 -19.9 20.2 -19.9C18.7 -19.9 15.1 -20.1 14.5 -20.1C13.8 -20.1 12.6 -19.8 12.6 -18.6C12.6 -8.6 4.8 2.5 2.4 5.8L1.9 6.5C1.9 6.6 1.8 6.6 1.8 6.7C1.7 7 1.6 7.4 1.6 7.6C1.6 8.4 2.2 9 3.2 9H18.1V14C18.1 16.2 16.3 16.8 14.9 16.8C13.6 16.8 13 17.5 13 18.3C13 19.1 13.4 20 14.6 20H31.6C32.4 20 33.2 19.4 33.2 18.3C33.2 17.2 32.2 16.7 31.4 16.7C30.6 16.7 29 16.2 29 13.7V9H34.8C35.6 9 36 8.4 36 7.4C36 6.5 35.7 5.9 34.8 5.9Z'
 
 const letter = (n) => LETTERS[n % 7]
 const midi = (n) => 12 * (Math.floor(n / 7) + 1) + SEMIS[n % 7]
@@ -48,7 +52,8 @@ const files = {}
 const raw = {}
 const load = (n) => (raw[n] ||= fetch(`sounds/${n}.mp3`).then((r) => r.arrayBuffer()).catch((e) => { delete raw[n]; throw e }))
 addEventListener('load', () => { if (!navigator.connection?.saveData) setTimeout(() => [60, 66, 72, 78, 54, 48, 42, 84, 36].forEach((n) => load(n).catch(() => {})), 500) })
-async function play(m) {
+async function play(m, volume = 1) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)()
     audio.resume()
@@ -57,7 +62,9 @@ async function play(m) {
     const s = audio.createBufferSource()
     s.buffer = await files[near]
     s.playbackRate.value = 2 ** ((m - near) / 12)
-    s.connect(audio.destination)
+    const g = audio.createGain()
+    g.gain.value = volume
+    s.connect(g).connect(audio.destination)
     s.start()
   } catch { /* practice still works without sound */ }
 }
@@ -69,7 +76,7 @@ function press(n, key) {
   play(midi(n) + (d > 6 ? d - 12 : d < -6 ? d + 12 : d))
 }
 
-function trainer(el, id) {
+function trainer(el, id = 0) {
   const choice = (name, legend, options, on) => `<fieldset><legend>${legend}</legend>${options.map(([v, t]) => `<label><input type="radio" name="${name}${id}" value="${v}"${v === on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`
   const fixed = el.dataset.fixed !== undefined // the clef guides keep to their own clef
   el.innerHTML = `<div class="play"><div class="count"></div><div class="music"></div><p class="say" role="status"></p>
@@ -148,4 +155,3 @@ function trainer(el, id) {
   })
   start()
 }
-document.querySelectorAll('.trainer[data-clef]').forEach(trainer)
