@@ -58,11 +58,18 @@ async function play(m) {
   } catch { /* practice still works without sound */ }
 }
 
+const KEYS = `${[...LETTERS].map((l) => `<button type="button" data-key="${l}" aria-label="${l}"><span>${l}</span></button>`).join('')}${[['C', 1], ['D', 2], ['F', 4], ['G', 5], ['A', 6]].map(([l, at]) => `<button type="button" class="black" data-key="${l}#" aria-label="${l} sharp" style="left:${(at / 7) * 100}%"></button>`).join('')}`
+/** the pressed key, sounded in the octave closest to the note on the staff */
+function press(n, key) {
+  const d = SEMIS[LETTERS.indexOf(key[0])] + (key[1] ? 1 : 0) - (midi(n) % 12)
+  play(midi(n) + (d > 6 ? d - 12 : d < -6 ? d + 12 : d))
+}
+
 function trainer(el, id) {
   const choice = (name, legend, options, on) => `<fieldset><legend>${legend}</legend>${options.map(([v, t]) => `<label><input type="radio" name="${name}${id}" value="${v}"${v === on ? ' checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`
   const fixed = el.dataset.fixed !== undefined // the clef guides keep to their own clef
   el.innerHTML = `<div class="play"><div class="count"></div><div class="music"></div><p class="say" role="status"></p>
-<div class="keys" role="group" aria-label="Piano keys">${[...LETTERS].map((l) => `<button type="button" data-key="${l}" aria-label="${l}"><span>${l}</span></button>`).join('')}${[['C', 1], ['D', 2], ['F', 4], ['G', 5], ['A', 6]].map(([l, at]) => `<button type="button" class="black" data-key="${l}#" aria-label="${l} sharp" style="left:${(at / 7) * 100}%"></button>`).join('')}</div></div>
+<div class="keys" role="group" aria-label="Piano keys">${KEYS}</div></div>
 <div class="done" hidden></div>
 <div class="extras"><label><input type="checkbox" class="names" checked> Letters on the keys</label><label><input type="checkbox" class="sound" checked> Sound</label></div>
 <div class="choices">${fixed ? '' : choice('clef', 'Clef', [['treble', 'Treble'], ['bass', 'Bass'], ['both', 'Both']], el.dataset.clef)}${choice('notes', 'Notes', [['lines', 'Lines'], ['spaces', 'Spaces'], ['staff', 'Lines and spaces'], ['ledger', 'Ledger lines']], el.dataset.notes)}</div>`
@@ -109,11 +116,7 @@ function trainer(el, id) {
     if (wait || play_.hidden) return
     started ||= Date.now()
     const want = letter(q.n), b = keys.querySelector(`[data-key="${key}"]`)
-    if ($('.sound').checked) {
-      // the pressed key, in the octave closest to the note on the staff
-      const d = SEMIS[LETTERS.indexOf(key[0])] + (key[1] ? 1 : 0) - (midi(q.n) % 12)
-      play(midi(q.n) + (d > 6 ? d - 12 : d < -6 ? d + 12 : d))
-    }
+    if ($('.sound').checked) press(q.n, key)
     if (key === want) {
       if (!tries) clean++
       wait = true
@@ -141,4 +144,4 @@ function trainer(el, id) {
   })
   start()
 }
-document.querySelectorAll('.trainer').forEach(trainer)
+document.querySelectorAll('.trainer[data-clef]').forEach(trainer)

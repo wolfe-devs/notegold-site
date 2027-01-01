@@ -92,18 +92,29 @@ def trainer(clef, notes, fixed=False):
             f'<script>{JS}</script>')
 
 
+def tool(cls, file):
+    return f'<div class="trainer {cls}" data-app="{APPH}"><noscript>This needs JavaScript.</noscript></div><script>{JS}</script><script>{(ROOT / file).read_text()}</script>'
+
+
+KICK = 'https://www.kickstarter.com/projects/notegold/notegold-for-android-learn-to-read-sheet-music'
+# Goes away by itself when the Kickstarter ends, Feb 28 2027, 11:09 AM Pacific.
+ANDROID = f'''<p class="android" id="android">On Android? NoteGold for Android is <a href="{KICK}">on Kickstarter</a> until February 28.</p><script>if(Date.now()>1803841740000)document.getElementById('android').remove()</script>'''
+
+
 def get(line='Keep going in the app'):
-    return f'''<section class="get"><div><h2>{line}</h2><p>NoteGold starts with one note, remembers the ones you miss and brings them back until you know them. Lessons and practice in every key are free.</p><a class="button" href="{APPH}">Get NoteGold for iPhone and iPad</a></div><div class="qr">{QR}<span>Scan with your iPhone</span></div></section>'''
+    return f'''<section class="get"><div><h2>{line}</h2><p>NoteGold starts with one note, remembers the ones you miss and brings them back until you know them. Lessons and practice in every key are free.</p><a class="button" href="{APPH}">Get NoteGold for iPhone and iPad</a></div><div class="qr">{QR}<span>Scan with your iPhone</span></div></section>{ANDROID}'''
 
 
 QR = qr()
 PAGES = {
+    'sight-reading-trainer.html': 'Sight reading trainer',
     'note-reading-practice.html': 'Note reading practice',
     'how-to-read-sheet-music.html': 'How to read sheet music',
     'piano-notes-chart.html': 'Piano notes chart',
     'treble-clef-notes.html': 'Treble clef notes',
     'bass-clef-notes.html': 'Bass clef notes',
     'ledger-line-notes.html': 'Ledger line notes',
+    'note-naming-worksheets.html': 'Note naming worksheets',
 }
 
 
@@ -116,8 +127,8 @@ def page(file, title, desc, body, data=None, script=False):
     html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{OWN}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#F2F7FD"><meta name="apple-itunes-app" content="app-id=6847222001">
 <meta property="og:type" content="{'website' if home else 'article'}"><meta property="og:site_name" content="NoteGold"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}media/share.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">{FONTS}<style>{CSS}</style>{ld}{NEXT}</head><body class="site"><main>
-{logo if home else f'<a class="home" href="./">{logo}</a>'}
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">{FONTS}<style>{CSS}</style>{ld}{NEXT}</head><body class="site{' making' if 'maker' in body else ''}"><main>
+<div class="top">{logo if home else f'<a class="home" href="./">{logo}</a>'}<a href="{APPH}">Get the app</a></div>
 {body}
 <nav aria-label="Guides"><h2>Learn and practice</h2><ul class="links">{links}</ul></nav>
 <footer><p><a href="./">NoteGold</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="mailto:notegoldapp@gmail.com">notegoldapp@gmail.com</a></p>{'<p>Piano sound made from Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened.</p>' if script else ''}</footer>
@@ -132,7 +143,7 @@ def article(file, title, desc):
 
 
 def guide(file, title, desc, body):
-    page(file, title, desc, body, article(file, title, desc), 'class="trainer"' in body)
+    page(file, title, desc, body, article(file, title, desc), 'class="trainer' in body)
 
 
 # ---------------------------------------------------------------- home
@@ -180,6 +191,47 @@ guide('note-reading-practice.html', 'Note Reading Practice: Free Treble and Bass
 <li><b>Little and often.</b> A few minutes every day does more than one long session a week.</li>
 </ul>
 {get()}''')
+
+# ---------------------------------------------------------------- sight reading
+guide('sight-reading-trainer.html', 'Sight Reading Trainer: Free Online Piano Practice',
+      'Free sight reading trainer for piano. Get four new bars every time and play them in order. Treble or bass clef, three levels, no sign-up.',
+      f'''<h1>Sight reading trainer</h1>
+<p class="muted">Four bars you have never seen. Play them in order, and the music waits for you. On a computer you can also type the letters A to G.</p>
+{tool('reading', 'reading.js')}
+<h2>How to use it</h2>
+<ul class="rows">
+<li><b>Look before you play.</b> Find the first note, then see where the line goes up, where it goes down and where it repeats.</li>
+<li><b>Read the distance, not every letter.</b> Once you have the first note, the next one is often a step or a skip away.</li>
+<li><b>Look one note ahead.</b> Play this note while your eyes are already on the next.</li>
+<li><b>Ask for new music often.</b> After a few tries your fingers remember the tune, and then you are no longer reading.</li>
+</ul>
+<h2>Which level to pick</h2>
+<p>Start with five notes in the treble clef, C to G. Your hand stays in one place, so you can keep your eyes on the page. When you get through four bars without a miss, try one octave, then the whole staff. Then do the same in the bass clef.</p>
+<p>If single notes still take you a while to name, spend a few days on <a href="note-reading-practice.html">note reading practice</a> first.</p>
+<h2>What sight reading means</h2>
+<p>Sight reading is playing a piece from the page the first time you see it. It is its own skill. Plenty of people can play hard pieces they have memorized and still read slowly, because they seldom read anything new.</p>
+<h2>How long should you practice?</h2>
+<p>Short and daily works better than long and rare. Five minutes of music you have not seen before is a good start.</p>
+{get('Read whole songs in the app')}''')
+
+# ---------------------------------------------------------------- worksheets
+guide('note-naming-worksheets.html', 'Note Naming Worksheets: Free Printable Maker With Answers',
+      'Make free printable note naming worksheets for treble clef, bass clef or both. New notes every time, an answer key, and your studio name on top.',
+      f'''<h1>Note naming worksheets</h1>
+<p class="muted">Pick the clef and the notes, then print. Every sheet is new, and the answers come with it. Free for teachers, students and parents, with no sign-up.</p>
+{tool('maker', 'worksheet.js')}
+<h2>Ideas for lessons</h2>
+<ul class="rows">
+<li><b>One set at a time.</b> Lines only, then spaces only, then both together.</li>
+<li><b>Against the clock.</b> Use one sheet at the start of each lesson and write down the time. Students see themselves get faster.</li>
+<li><b>Swap and check.</b> Students trade sheets and correct them with the answer page.</li>
+<li><b>Play it too.</b> After naming a row, play it on the piano.</li>
+</ul>
+<h2>Can I hand these out?</h2>
+<p>Yes. Print as many as you like for your students. To share the maker with other teachers, send them the link to this page.</p>
+<h2>Practice on the screen</h2>
+<p>For home practice, students can use the free <a href="note-reading-practice.html">note reading practice</a> or play through new bars in the <a href="sight-reading-trainer.html">sight reading trainer</a>.</p>
+{get('Practice between lessons')}''')
 
 # ---------------------------------------------------------------- treble
 guide('treble-clef-notes.html', 'Treble Clef Notes: Chart of Lines and Spaces, With Practice',
