@@ -75,9 +75,19 @@ def qr():
     return svg.replace('<svg ', '<svg role="img" aria-label="QR code that opens NoteGold in the App Store" ', 1)
 
 
+# One request shows the whole page: styles and the game are written into it.
+CSS = re.sub(r'\s*\n\s*', '', (ROOT / 'style.css').read_text() + (ROOT / 'guides.css').read_text())
+JS = (ROOT / 'practice.js').read_text()
+FONTS = ''.join(f'<link rel="preload" href="fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in ('Fraunces-Bold', 'Nunito-SemiBold', 'Nunito-ExtraBold'))
+# Chrome and Edge get the next page ready when a link is pointed at. Others ignore it.
+NEXT = '<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>'
+
+
 def trainer(clef, notes, fixed=False):
     return (f'<div class="trainer" data-clef="{clef}" data-notes="{notes}"{" data-fixed" if fixed else ""} data-app="{APPH}">'
-            '<noscript>The practice needs JavaScript. The charts on this site work without it.</noscript></div>')
+            '<noscript>The practice needs JavaScript. The charts on this site work without it.</noscript></div>'
+            # right here, so the game is drawn with the page and nothing jumps
+            f'<script>{JS}</script>')
 
 
 def get(line='Keep going in the app'):
@@ -100,16 +110,16 @@ def page(file, title, desc, body, data=None, script=False):
     home = file == 'index.html'
     links = ''.join(f'<li><a href="{f}"{" aria-current=page" if f == file else ""}>{t}</a></li>' for f, t in PAGES.items())
     ld = f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":"))}</script>' if data else ''
-    logo = '<img class="logo" src="logo.svg" alt="NoteGold">'
+    logo = '<img class="logo" src="logo.svg" width="176" height="42" alt="NoteGold">'
     html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#F2F7FD"><meta name="apple-itunes-app" content="app-id=6847222001">
 <meta property="og:type" content="{'website' if home else 'article'}"><meta property="og:site_name" content="NoteGold"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}media/share.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guides.css">{ld}</head><body class="site"><main>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">{FONTS}<style>{CSS}</style>{ld}{NEXT}</head><body class="site"><main>
 {logo if home else f'<a class="home" href="./">{logo}</a>'}
 {body}
 <nav aria-label="Guides"><h2>Learn and practice</h2><ul class="links">{links}</ul></nav>
 <footer><p><a href="./">NoteGold</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="mailto:notegoldapp@gmail.com">notegoldapp@gmail.com</a></p>{'<p>Piano sound made from Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened.</p>' if script else ''}</footer>
-</main>{'<script src="practice.js"></script>' if script else ''}</body></html>
+</main></body></html>
 '''
     (ROOT / file).write_text(html)
 
@@ -131,8 +141,8 @@ page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
 {trainer('treble', 'staff')}
 {get('Keep going on your iPhone')}
 <div class="screens">
-<figure><video class="screen" autoplay muted loop playsinline preload="none" poster="media/practice.jpg" aria-label="NoteGold practice: a note appears on the staff and the matching piano key is pressed"><source src="media/practice.mp4" type="video/mp4"></video><figcaption>Practice in A flat major</figcaption></figure>
-<figure><video class="screen" autoplay muted loop playsinline preload="none" poster="media/sheet.jpg" aria-label="NoteGold sheet music: Ode to Joy, waiting for each note"><source src="media/sheet.mp4" type="video/mp4"></video><figcaption>Ode to Joy, one note at a time</figcaption></figure>
+<figure><video class="screen" muted loop playsinline preload="none" width="600" height="1192" data-poster="media/practice.jpg" aria-label="NoteGold practice: a note appears on the staff and the matching piano key is pressed"><source src="media/practice.mp4" type="video/mp4"></video><figcaption>Practice in A flat major</figcaption></figure>
+<figure><video class="screen" muted loop playsinline preload="none" width="600" height="1192" data-poster="media/sheet.jpg" aria-label="NoteGold sheet music: Ode to Joy, waiting for each note"><source src="media/sheet.mp4" type="video/mp4"></video><figcaption>Ode to Joy, one note at a time</figcaption></figure>
 </div>
 <h2>What you can do in the app</h2>
 <ul class="card">
@@ -145,7 +155,7 @@ page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
 <h2>Support</h2>
 <p>Questions, bugs or ideas? Email <a href="mailto:notegoldapp@gmail.com">notegoldapp@gmail.com</a> and we'll get back to you.</p>
 <p>Restore Premium: open NoteGold, tap the profile button at the top right, then "Restore purchases" at the bottom.</p>
-<script>if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>{{v.autoplay=false;v.pause();v.controls=true}})</script>''',
+<script>{{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,io=new IntersectionObserver(es=>es.forEach(({{target:v,isIntersecting:on}})=>{{if(on)v.poster=v.dataset.poster;if(calm)v.controls=true;else if(on)v.play().catch(()=>{{}});else v.pause()}}),{{rootMargin:'200px'}});document.querySelectorAll('video').forEach(v=>io.observe(v))}}</script>''',
      {'@context': 'https://schema.org', '@type': 'MobileApplication', 'name': 'NoteGold: Learn to Read Music', 'operatingSystem': 'iOS, iPadOS',
       'applicationCategory': 'EducationalApplication', 'url': BASE, 'installUrl': 'https://apps.apple.com/app/id6847222001', 'image': BASE + 'icon.png',
       'description': 'Sight reading practice for piano: guided lessons, note drills in every key, ear training and play-along sheet music.',
