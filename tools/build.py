@@ -79,6 +79,8 @@ def qr():
 CSS = re.sub(r'\s*\n\s*', '', (ROOT / 'style.css').read_text() + (ROOT / 'guides.css').read_text())
 JS = (ROOT / 'practice.js').read_text()
 FONTS = ''.join(f'<link rel="preload" href="fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in ('Fraunces-Bold', 'Nunito-SemiBold', 'Nunito-ExtraBold'))
+# Only our own scripts run. Keeps out the visitor counter Cloudflare adds by itself.
+OWN = '''<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">'''
 # Chrome and Edge get the next page ready when a link is pointed at. Others ignore it.
 NEXT = '<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>'
 
@@ -111,7 +113,7 @@ def page(file, title, desc, body, data=None, script=False):
     links = ''.join(f'<li><a href="{f}"{" aria-current=page" if f == file else ""}>{t}</a></li>' for f, t in PAGES.items())
     ld = f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":"))}</script>' if data else ''
     logo = '<img class="logo" src="logo.svg" width="176" height="42" alt="NoteGold">'
-    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{OWN}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#F2F7FD"><meta name="apple-itunes-app" content="app-id=6847222001">
 <meta property="og:type" content="{'website' if home else 'article'}"><meta property="og:site_name" content="NoteGold"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}media/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">{FONTS}<style>{CSS}</style>{ld}{NEXT}</head><body class="site"><main>
