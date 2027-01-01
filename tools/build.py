@@ -4,6 +4,7 @@ Run: pip install qrcode && python3 tools/build.py   (then commit what changed)
 privacy.html, terms.html and the other apps' folders are written by hand and not touched."""
 import io, json, re, pathlib, datetime
 import qrcode, qrcode.image.svg
+from looks import THEMES, KEYS
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://notegold.app/'  # also in the CNAME file, which points GitHub Pages at the domain
@@ -68,6 +69,30 @@ def keyboard_chart():
     return f'<div class="wide" tabindex="0" role="region" aria-label="{t}"><svg class="chart" style="min-width:660px" viewBox="0 8 {w} {ky + kh + 28}" role="img" aria-label="{t}">{"".join(s)}</svg></div>'
 
 
+G = dict(re.findall(r"const (QUARTER|HALF|FOUR) = '([^']+)'", js))
+FLAG = 'M19 63.2C19 63.2 21.1 55.6 21.1 49.4C21.1 39.4 17 29.9 11.9 21.9C7.8 15.6 4.5 8.7 3.2 1C3 -0.2 2.3 -0.7 1.5 -0.7C0.6 -0.7 0 -0.5 0 0.5V19.6C5.3 20.6 12.9 31.4 15.8 38.2C17 41 17.7 45.5 17.7 50.2C17.7 53.8 17.1 57.6 15.8 61.2C15.6 61.7 15.5 62.1 15.5 62.4C15.5 63.7 16.3 64.4 16.8 64.7C16.9 64.8 17 64.8 17.2 64.8C17.8 64.8 18.7 64.3 19 63.2Z'  # Bravura, the flag of an eighth note with its stem up
+
+
+def ode(bars, cls=''):
+    """Ode to Joy, the first 2 or 4 bars."""
+    song = [30, 30, 31, 32, 32, 31, 30, 29, 28, 28, 29, 30, 30, 29, 29][:{2: 8, 4: 15}[bars]]
+    w, s, beat = 126 + 232 * bars, [], 0
+    for i, n in enumerate(song):
+        long = {12: 1.5, 13: .5, 14: 2}.get(i, 1)
+        x, y = 150 + 232 * (beat // 4) + 52 * {13: 1.5, 14: 2.7}.get(i, beat % 4), 140 - 10 * (n - TREBLE)
+        if y >= 160:
+            s.append(f'<path stroke="{INK}" stroke-width="2.4" d="M{x - 20} 160h40"/>')
+        s.append(f'<path fill="{INK}" transform="translate({x - 11.8:.1f} {y})" d="{G["HALF" if long == 2 else "QUARTER"]}"/><path stroke="{INK}" stroke-width="2.4" d="M{x + 10.6:.1f} {y}v-62"/>')
+        if long == 1.5:
+            s.append(f'<circle cx="{x + 22}" cy="{y - 10 if (n - TREBLE) % 2 == 0 else y}" r="4"/>')
+        if long == .5:
+            s.append(f'<path fill="{INK}" transform="translate({x + 9.4:.1f} {y - 62})" d="{FLAG}"/>')
+        beat += long
+    lines = ''.join(f'M0 {y}H{w}' for y in range(60, 141, 20)) + ''.join(f'M{126 + 232 * b - (1 if b == bars else 0)} 60v80' for b in range(1, bars + 1))
+    return (f'<svg class="ode {cls}" viewBox="0 20 {w} 160" role="img" aria-label="Ode to Joy, {bars} bars of sheet music"><path stroke="{INK}" stroke-width="1.8" d="{lines}"/>'
+            f'<path fill="{INK}" transform="translate(12 120)" d="{CLEF["treble"]}"/><path fill="{INK}" transform="translate(78 80)" d="{G["FOUR"]}"/><path fill="{INK}" transform="translate(78 120)" d="{G["FOUR"]}"/>{"".join(s)}</svg>')
+
+
 def qr():
     b = io.BytesIO()
     qrcode.make(APP, image_factory=qrcode.image.svg.SvgPathImage, border=0, box_size=10).save(b)
@@ -77,7 +102,8 @@ def qr():
 
 # One request shows the whole page: styles and the game are written into it.
 CSS = re.sub(r'\s*\n\s*', '', (ROOT / 'style.css').read_text() + (ROOT / 'guides.css').read_text())
-JS = (ROOT / 'practice.js').read_text()
+HOME = re.sub(r'\s*\n\s*', '', (ROOT / 'home.css').read_text())
+JS = (ROOT / 'practice.js').read_text() + (ROOT / 'effects.js').read_text()
 FONTS = ''.join(f'<link rel="preload" href="fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in ('Fraunces-Bold', 'Nunito-SemiBold', 'Nunito-ExtraBold'))
 # Only our own scripts run. Keeps out the visitor counter Cloudflare adds by itself.
 OWN = '''<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">'''
@@ -89,11 +115,11 @@ def trainer(clef, notes, fixed=False):
     return (f'<div class="trainer" data-clef="{clef}" data-notes="{notes}"{" data-fixed" if fixed else ""} data-app="{APPH}">'
             '<noscript>The practice needs JavaScript. The charts on this site work without it.</noscript></div>'
             # right here, so the game is drawn with the page and nothing jumps
-            f'<script>{JS}</script>')
+            '<script>trainer(document.currentScript.previousElementSibling)</script>')
 
 
 def tool(cls, file):
-    return f'<div class="trainer {cls}" data-app="{APPH}"><noscript>This needs JavaScript.</noscript></div><script>{JS}</script><script>{(ROOT / file).read_text()}</script>'
+    return f'<div class="trainer {cls}" data-app="{APPH}"><noscript>This needs JavaScript.</noscript></div><script>{(ROOT / file).read_text()}</script>'
 
 
 KICK = 'https://www.kickstarter.com/projects/notegold/notegold-for-android-learn-to-read-sheet-music'
@@ -118,19 +144,21 @@ PAGES = {
 }
 
 
-def page(file, title, desc, body, data=None, script=False):
+def page(file, title, desc, body, data=None, script=False, hero=''):
     url = BASE + ('' if file == 'index.html' else file)
     home = file == 'index.html'
-    links = ''.join(f'<li><a href="{f}"{" aria-current=page" if f == file else ""}>{t}</a></li>' for f, t in PAGES.items())
+    links = ''.join(f'<li><a href="{f}">{t}</a></li>' for f, t in PAGES.items() if f != file)
     ld = f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":"))}</script>' if data else ''
     logo = '<img class="logo" src="logo.svg" width="176" height="42" alt="NoteGold">'
+    top = f'''<div class="top">{logo if home else f'<a class="home" href="./">{logo}</a>'}<details class="daily"></details><script>daily(document.currentScript.previousElementSibling)</script><a href="{APPH}">Get the app</a></div>'''
+    jump = '<script>hammers(document.querySelector("h1"))</script>'
+    head = f'<header class="hero">{hero.replace("TOP", top).replace("JUMP", jump)}</header><main>' if home else '<main>' + top
     html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">{OWN}<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
 <meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#F2F7FD"><meta name="apple-itunes-app" content="app-id=6847222001">
 <meta property="og:type" content="{'website' if home else 'article'}"><meta property="og:site_name" content="NoteGold"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}media/share.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">{FONTS}<style>{CSS}</style>{ld}{NEXT}</head><body class="site{' making' if 'maker' in body else ''}"><main>
-<div class="top">{logo if home else f'<a class="home" href="./">{logo}</a>'}<a href="{APPH}">Get the app</a></div>
-{body}
-<nav aria-label="Guides"><h2>Learn and practice</h2><ul class="links">{links}</ul></nav>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">{FONTS}<style>{CSS}{HOME if home else ''}</style>{ld}{NEXT}</head><body class="site{' making' if 'maker' in body else ''}"><script>{JS}</script>{head}
+{body if home else body.replace('</h1>', '</h1>' + jump, 1)}
+<nav aria-label="Guides"><h2 class="small">Learn and practice</h2><ul class="links">{links}</ul></nav>
 <footer><p><a href="./">NoteGold</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="mailto:notegoldapp@gmail.com">notegoldapp@gmail.com</a></p>{'<p>Piano sound made from Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened.</p>' if script else ''}</footer>
 </main></body></html>
 '''
@@ -147,32 +175,66 @@ def guide(file, title, desc, body):
 
 
 # ---------------------------------------------------------------- home
+PREMIUM = [('Your own sheet music', ['Add a PDF, a picture, or a MusicXML or MIDI file', 'Take a picture of a sheet, then change any note', 'Change the key, or make a hard song easier', 'Write on your sheets with a pen and text', 'Turn guitar and bass tabs into sheet music']),
+           ('Your real piano', ['Play on a MIDI keyboard, or let the mic listen', 'Play in time, or let the music wait for you', 'Practice with a drum beat']),
+           ('More to play', ['A piano course of 72 short lessons', 'Full pieces by Bach, Mozart, Chopin and Joplin', 'New music to read every day, at your level', 'Fresh practice sheets in any key', '12 packs of scales, from blues to jazz', 'Ear training across all 88 keys']),
+           ('Your app', ['See how well you read every note', '13 color themes, light and dark', 'No ads'])]
+VARS = 'bg top topLine block ink muted line soft accentSoft onSoft accent button onButton energy'.split()
+
+
+MOCK = re.sub('#14141A', 'currentColor', ode(2))
+
+
+def looks():
+    """A small screen in the app's own colors. Press a theme or a key look and it changes."""
+    white = ''.join(f'<svg viewBox="0 0 50 150" data-i="{i % 2}"><rect class="w" width="50" height="150"/><svg class="p" width="50" height="112"></svg><text x="25" y="137">{LET[i]}</text></svg>' for i in range(7))
+    black = ''.join(f'<svg class="b" viewBox="0 0 28 100" style="left:{(i + 1) / 7 * 100:.2f}%"><rect class="k" width="28" height="100"/><svg class="p" width="28" height="100"></svg></svg>' for i in (0, 1, 3, 4, 5))
+    css = lambda c: ';'.join(f'--{k}:{v}' for k, v in zip(VARS, c))
+    themes = ''.join(f'<label><input type="radio" name="theme" value="{css(c)}"{"" if i else " checked"}><i style="background:linear-gradient(135deg,{c[1]} 50%,{c[11]} 50%)"></i><span>{n}</span></label>' for i, (n, d, c) in enumerate(THEMES))
+    plain = ('Black and white', '#FFFFFF', '#14141A', '#CBD5E2', '#5A6472', ['', ''], '')
+    keys = ''.join(f'<label><input type="radio" name="keylook" value="{i}"{"" if i else " checked"}><svg viewBox="0 0 50 50"><rect width="50" height="50" fill="{k[1]}"/>{k[5][0]}<rect x="36" width="14" height="30" fill="{k[2]}"/></svg><span>{k[0]}</span></label>' for i, k in enumerate([plain, *KEYS]))
+    return f"""<div class="looks full" style="{css(THEMES[0][2])}"><div class="mock" aria-hidden="true"><div class="mtop"><b>Practice</b><span>C major</span></div><div class="mcard">{MOCK}</div><div class="mrow"><i></i><i></i><i></i><i></i></div><div class="mbtn">Play</div><div class="mkeys">{white}{black}</div></div>
+<div class="pickers"><fieldset><legend>13 color themes</legend>{themes}</fieldset><fieldset><legend>Piano keys</legend>{keys}</fieldset></div></div><script>const KEYLOOKS={json.dumps([k[1:] for k in [plain, *KEYS]], separators=(',', ':'))}</script>"""
+
+
+LOUD = 'Start quiet, one hand, then both hands, then the whole song'.split()
+FAQ = [('Do I need a piano?', 'No. You can start on the keys on your screen.'),
+       ('I’m 40. Too late?', 'No. You can learn to read music at any age.'),
+       ('How long a day?', 'Five minutes is enough to keep going.'),
+       ('Will I play songs?', 'Yes. The music waits until you press the right key.')]
 page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
      'Learn to read sheet music one note at a time. Try free note reading practice here, then keep going with NoteGold on iPhone and iPad.',
-     f'''<h1>Learn to read music, one note at a time</h1>
-<p class="muted">NoteGold teaches sight reading for piano. Try it here: find the note on the keys.</p>
+     f'''<h2 id="try">Find this note on the keys</h2>
 {trainer('treble', 'staff')}
-{get('Keep going on your iPhone')}
+<h2>Learn the side that works on any piano</h2>
+<p>Falling notes only work inside an app. Sheet music works wherever there is a piano. Drag the line: both sides are Ode to Joy.</p>
+<div class="sides full"><canvas aria-hidden="true"></canvas><div class="paper">{ode(4, 'long')}{ode(2, 'short')}</div><div class="bar"><svg viewBox="0 0 56 56" fill="none" stroke="{INK}" stroke-width="3" aria-hidden="true"><path d="m22 20-8 8 8 8M34 20l8 8-8 8"/></svg></div><input type="range" min="4" max="96" value="50" aria-label="Move the line between falling notes and sheet music"></div>
+<div class="louder full"><p role="img" aria-label="{' '.join(LOUD)}">{''.join(f'<span aria-hidden="true" style="font-size:{.55 + .6 * i / (len(LOUD) - 1):.2f}em">{w}</span> ' for i, w in enumerate(LOUD))}</p><svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#9A6B00" stroke-width="2.5" vector-effect="non-scaling-stroke" d="M298 2 2 15 298 28"/></svg></div>
+<h2>See it in the app</h2>
 <div class="screens">
 <figure><video class="screen" muted loop playsinline preload="none" width="600" height="1192" data-poster="media/practice.jpg" aria-label="NoteGold practice: a note appears on the staff and the matching piano key is pressed"><source src="media/practice.mp4" type="video/mp4"></video><figcaption>Practice in A flat major</figcaption></figure>
 <figure><video class="screen" muted loop playsinline preload="none" width="600" height="1192" data-poster="media/sheet.jpg" aria-label="NoteGold sheet music: Ode to Joy, waiting for each note"><source src="media/sheet.mp4" type="video/mp4"></video><figcaption>Ode to Joy, one note at a time</figcaption></figure>
 </div>
-<h2>What you can do in the app</h2>
-<ul class="card">
-<li><b>Learn</b><span>Guided lessons from middle C</span></li>
-<li><b>Practice</b><span>Note drills in every key</span></li>
-<li><b>Ear training <i>Premium</i></b><span>Hear a note, then find it</span></li>
-<li><b>Sheet music <i>Premium</i></b><span>Play along with your own</span></li>
-<li><b>Your real piano <i>Premium</i></b><span>Connect it by MIDI, or let the microphone listen</span></li>
-</ul>
-<h2>Support</h2>
+<h2>Make it look like yours</h2>
+<p>Press a color and the app changes. The color themes come with Premium. The piano keys are free: finish a chapter and the next set opens.</p>
+{looks()}
+<h2>What you get</h2>
+<div class="book full"><div><h3>Free</h3><ul><li>The core lessons, from middle C</li><li>Practice in every key</li><li>Missed notes come back until you know them</li></ul></div><div><h3>Premium</h3><div class="groups">{''.join(f'<section><h4>{t}</h4><ul>{"".join(f"<li>{x}</li>" for x in l)}</ul></section>' for t, l in PREMIUM)}</div></div></div>
+<h2>Common questions</h2>
+<div class="margin">{ode(2)}{''.join(f'<details name="faq"{"" if i else " open"}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FAQ))}</div>
+<section class="end full"><div class="pianokeys"><a href="{APPH}">Get the app</a><a href="sight-reading-trainer.html">Practice</a><a href="note-naming-worksheets.html">Worksheets</a></div>
+<div><h2 aria-label="NoteGold">Note<span class="leaf">Gold</span></h2><p>For iPhone and iPad. The core lessons and practice in every key are free.</p></div>
+<div class="side"><button type="button" class="fermata" data-app="{APPH}" aria-label="Or hold the fermata to open the App Store"><svg viewBox="-70 -62 140 84" aria-hidden="true"><path fill="none" stroke="#4A4A55" stroke-width="13" stroke-linecap="round" d="M-54 10A54 54 0 0 1 54 10"/><path class="fill" fill="none" stroke="#F5C94E" stroke-width="13" stroke-linecap="round" pathLength="100" style="stroke-dasharray:0 200;opacity:0" d="M-54 10A54 54 0 0 1 54 10"/><circle r="11" cy="4" fill="#FFF3D6"/></svg><span>Or hold the fermata</span></button><div class="qr">{QR}<span>Scan with your iPhone</span></div></div></section>
+{ANDROID}
+<h2 class="small">Support</h2>
 <p>Questions, bugs or ideas? Email <a href="mailto:notegoldapp@gmail.com">notegoldapp@gmail.com</a> and we'll get back to you.</p>
 <p>Restore Premium: open NoteGold, tap the profile button at the top right, then "Restore purchases" at the bottom.</p>
-<script>{{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,io=new IntersectionObserver(es=>es.forEach(({{target:v,isIntersecting:on}})=>{{if(on)v.poster=v.dataset.poster;if(calm)v.controls=true;else if(on)v.play().catch(()=>{{}});else v.pause()}}),{{rootMargin:'200px'}});document.querySelectorAll('video').forEach(v=>io.observe(v))}}</script>''',
+<script>{(ROOT / 'home.js').read_text()}</script>''',
      {'@context': 'https://schema.org', '@type': 'MobileApplication', 'name': 'NoteGold: Learn to Read Music', 'operatingSystem': 'iOS, iPadOS',
       'applicationCategory': 'EducationalApplication', 'url': BASE, 'installUrl': 'https://apps.apple.com/app/id6847222001', 'image': BASE + 'icon.png',
       'description': 'Sight reading practice for piano: guided lessons, note drills in every key, ear training and play-along sheet music.',
-      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'publisher': {'@type': 'Organization', 'name': 'Wolfe Devs'}}, True)
+      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'publisher': {'@type': 'Organization', 'name': 'Wolfe Devs'}}, True,
+     f'''<div>TOP<h1 data-hit="#F5C94E">Learn to read music, one note at a time</h1>JUMP<p>NoteGold teaches sight reading for piano. Run your finger across the keys, then try your first note.</p><div class="go"><a class="button" href="{APPH}">Get NoteGold for iPhone and iPad</a><a href="#try">Try it here first</a></div></div><canvas class="wave" aria-hidden="true"></canvas>''')
 
 # ---------------------------------------------------------------- practice
 guide('note-reading-practice.html', 'Note Reading Practice: Free Treble and Bass Clef Trainer',
