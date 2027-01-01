@@ -6,7 +6,7 @@ import io, json, re, pathlib, datetime
 import qrcode, qrcode.image.svg
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BASE = 'https://wolfe-devs.github.io/notegold-site/'  # change this one line when the site gets its own domain
+BASE = 'https://notegold.app/'  # also in the CNAME file, which points GitHub Pages at the domain
 # Apple counts installs per campaign only when pt (our provider number, from App Store Connect > Analytics > Campaigns) is there.
 PT = ''
 APP = 'https://apps.apple.com/app/apple-store/id6847222001?' + (f'pt={PT}&' if PT else '') + 'ct=website&mt=8'
@@ -297,5 +297,4 @@ guide('how-to-read-sheet-music.html', "How to Read Sheet Music for Piano: A Begi
 urls = ['', *PAGES, 'privacy.html', 'terms.html']
 (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'<url><loc>{BASE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
-# Google reads robots.txt only at the top of a domain, so this one starts to count once the site has its own.
 (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')

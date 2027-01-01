@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wolfe-devs.github.io/notegold-site/sitemap.xml
+Sitemap: https://notegold.app/sitemap.xml
