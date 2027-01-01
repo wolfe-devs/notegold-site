@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://notegold.app/sitemap.xml
