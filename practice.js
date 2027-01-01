@@ -37,16 +37,19 @@ function staff(q, color) {
   return `<svg viewBox="0 0 320 200" role="img" aria-label="A note on the ${q.clef} staff: ${place(q)}"><path stroke="#14141A" stroke-width="1.8" d="${[60, 80, 100, 120, 140].map((l) => `M0 ${l}H320`).join('')}"/><path fill="#14141A" transform="translate(14 ${q.clef === 'treble' ? 120 : 80})" d="${CLEF[q.clef]}"/><path stroke="#14141A" stroke-width="2.4" d="${ledgers.map((l) => `M166 ${l}h52`).join('')}"/><path fill="${color || '#14141A'}" transform="translate(175 ${y})" d="${HEAD}"/></svg>`
 }
 
-// A recorded piano, one file every six keys, fetched the first time it is needed.
+// A recorded piano, one file every six keys. The files come in once the page has
+// settled, so the first key press already has its sound.
 let audio
 const files = {}
-const base = document.currentScript.src.replace(/[^/]*$/, '')
+const raw = {}
+const load = (n) => (raw[n] ||= fetch(`sounds/${n}.mp3`).then((r) => r.arrayBuffer()).catch((e) => { delete raw[n]; throw e }))
+addEventListener('load', () => { if (!navigator.connection?.saveData) setTimeout(() => [60, 66, 72, 78, 54, 48, 42, 84, 36].forEach((n) => load(n).catch(() => {})), 500) })
 async function play(m) {
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)()
     audio.resume()
     const near = Math.min(84, Math.max(36, Math.round(m / 6) * 6))
-    files[near] ||= fetch(`${base}sounds/${near}.mp3`).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b))
+    files[near] ||= load(near).then((b) => audio.decodeAudioData(b)).catch((e) => { delete files[near]; delete raw[near]; throw e })
     const s = audio.createBufferSource()
     s.buffer = await files[near]
     s.playbackRate.value = 2 ** ((m - near) / 12)
@@ -118,7 +121,7 @@ function trainer(el, id) {
       $('.music').innerHTML = staff(q, '#2F7D4A')
       say.textContent = `Yes, ${want}: ${place(q)}.`
       at++
-      timer = setTimeout(() => (at < ROUND ? ask(pick()) : finish()), 900)
+      timer = setTimeout(() => (at < ROUND ? ask(pick()) : finish()), 600)
       return
     }
     if (!tries++) missed.push({ q, at })
