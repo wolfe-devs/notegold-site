@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Writes NoteGold's home page, the practice and guide pages, sitemap.xml and robots.txt.
+Run: pip install qrcode && python3 tools/build.py   (then commit what changed)
+privacy.html, terms.html and the other apps' folders are written by hand and not touched."""
+import io, json, re, pathlib, datetime
+import qrcode, qrcode.image.svg
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BASE = 'https://wolfe-devs.github.io/notegold-site/'  # change this one line when the site gets its own domain
+# Apple counts installs per campaign only when pt (our provider number, from App Store Connect > Analytics > Campaigns) is there.
+PT = ''
+APP = 'https://apps.apple.com/app/apple-store/id6847222001?' + (f'pt={PT}&' if PT else '') + 'ct=website&mt=8'
+APPH = APP.replace('&', '&amp;')
+TODAY = datetime.date.today().isoformat()
+
+js = (ROOT / 'practice.js').read_text()
+CLEF = dict(re.findall(r"(treble|bass): '(M[^']+)'", js))
+HEAD = re.search(r"const HEAD = '([^']+)'", js)[1]
+INK, GOLD, MUTED = '#14141A', '#9A6B00', '#5A6472'
+LET = 'CDEFGAB'
+TREBLE, BASS = 30, 18  # white keys counted from C0: E4 and G2, the bottom lines
+
+
+def note(x, y):
+    return f'<path fill="{INK}" transform="translate({x - 16.9:.1f} {y})" d="{HEAD}"/>'
+
+
+def chart(clef, notes, label):
+    """One staff with each of these notes above its letter."""
+    bottom, step = (TREBLE if clef == 'treble' else BASS), 52
+    w = 84 + step * len(notes)
+    ys = [150 - 10 * (n - bottom) for n in notes]
+    top, low = min(min(ys) - 24, 22), max(max(ys) + 24, 190)
+    s = [f'<path stroke="{INK}" stroke-width="1.8" d="' + ''.join(f'M0 {y}H{w}' for y in range(70, 151, 20)) + '"/>',
+         f'<path fill="{INK}" transform="translate(12 {130 if clef == "treble" else 90})" d="{CLEF[clef]}"/>']
+    for i, n in enumerate(notes):
+        x, y = 84 + step * (i + .5), ys[i]
+        led = [l for l in range(170, 300, 20) if l <= y] + [l for l in range(50, -100, -20) if l >= y]
+        if led:
+            s.append(f'<path stroke="{INK}" stroke-width="2.4" d="' + ''.join(f'M{x - 25:.0f} {l}h50' for l in led) + '"/>')
+        s.append(note(x, y) + f'<text x="{x:.0f}" y="{low + 26}">{LET[n % 7]}</text>')
+    return f'<div class="wide" tabindex="0" role="region" aria-label="{label}"><svg class="chart" style="min-width:{min(w, 560) if len(notes) > 5 else 0}px;max-width:{w * 1.25:.0f}px" viewBox="0 {top} {w} {low + 38 - top}" role="img" aria-label="{label}">{"".join(s)}</svg></div>'
+
+
+def keyboard_chart():
+    """C2 to C6: every note on the grand staff stands right above its own key."""
+    k, first, last, left = 34, 14, 42, 76
+    w = left + k * (last - first + 1) + 2
+    # two staves: F5 at 60 down to E4 at 140, A3 at 220 down to G2 at 300; middle C is one ledger line under the treble
+    y = lambda n: 140 - 10 * (n - TREBLE) if n >= 28 else 300 - 10 * (n - BASS)
+    s = [f'<path stroke="{INK}" stroke-width="1.8" d="M1 60V300' + ''.join(f'M0 {l}H{w}' for l in [*range(60, 141, 20), *range(220, 301, 20)]) + '"/>',
+         f'<path fill="{INK}" transform="translate(12 120)" d="{CLEF["treble"]}"/><path fill="{INK}" transform="translate(12 240)" d="{CLEF["bass"]}"/>']
+    ky, kh = 372, 130
+    for n in range(first, last + 1):
+        x, yy, c = left + k * (n - first) + k / 2, y(n), GOLD if n % 7 == 0 else INK
+        led = {28: [160], 41: [40], 42: [40, 20], 40: [40], 16: [320], 15: [320], 14: [320, 340]}.get(n, [])
+        led = [l for l in led if (l <= yy if l > 300 or l == 160 else l >= yy)]
+        if led:
+            s.append(f'<path stroke="{INK}" stroke-width="2.4" d="' + ''.join(f'M{x - 15:.0f} {l}h30' for l in led) + '"/>')
+        s.append(f'<path fill="{c}" transform="translate({x - 11:.1f} {yy}) scale(.65 .9)" d="{HEAD}"/>')
+        s.append(f'<path fill="{"#FFEDB3" if n == 28 else "#fff"}" stroke="#8A97A8" stroke-width="1.2" d="M{x - k / 2:.0f} {ky}h{k}v{kh - 6}q0 6-6 6h-{k - 12}q-6 0-6-6z"/><text x="{x:.0f}" y="{ky + kh - 14}" fill="{c}">{LET[n % 7]}</text>')
+    for n in range(first, last):
+        if n % 7 not in (2, 6):
+            s.append(f'<path fill="{INK}" d="M{left + k * (n - first + 1) - 10} {ky}h20v76q0 4-4 4h-12q-4 0-4-4z"/>')
+    mid = left + k * (28 - first) + k / 2
+    s.append(f'<text x="{mid:.0f}" y="{ky + kh + 26}" fill="{GOLD}">Middle C</text>')
+    t = 'Piano notes chart: every white key from C2 to C6 with its note on the grand staff above it'
+    return f'<div class="wide" tabindex="0" role="region" aria-label="{t}"><svg class="chart" style="min-width:660px" viewBox="0 8 {w} {ky + kh + 28}" role="img" aria-label="{t}">{"".join(s)}</svg></div>'
+
+
+def qr():
+    b = io.BytesIO()
+    qrcode.make(APP, image_factory=qrcode.image.svg.SvgPathImage, border=0, box_size=10).save(b)
+    svg = re.sub(r'<\?xml.*?\?>\s*', '', b.getvalue().decode())
+    return svg.replace('<svg ', '<svg role="img" aria-label="QR code that opens NoteGold in the App Store" ', 1)
+
+
+def trainer(clef, notes, fixed=False):
+    return (f'<div class="trainer" data-clef="{clef}" data-notes="{notes}"{" data-fixed" if fixed else ""} data-app="{APPH}">'
+            '<noscript>The practice needs JavaScript. The charts on this site work without it.</noscript></div>')
+
+
+def get(line='Keep going in the app'):
+    return f'''<section class="get"><div><h2>{line}</h2><p>NoteGold starts with one note, remembers the ones you miss and brings them back until you know them. Lessons and practice in every key are free.</p><a class="button" href="{APPH}">Get NoteGold for iPhone and iPad</a></div><div class="qr">{QR}<span>Scan with your iPhone</span></div></section>'''
+
+
+QR = qr()
+PAGES = {
+    'note-reading-practice.html': 'Note reading practice',
+    'how-to-read-sheet-music.html': 'How to read sheet music',
+    'piano-notes-chart.html': 'Piano notes chart',
+    'treble-clef-notes.html': 'Treble clef notes',
+    'bass-clef-notes.html': 'Bass clef notes',
+    'ledger-line-notes.html': 'Ledger line notes',
+}
+
+
+def page(file, title, desc, body, data=None, script=False):
+    url = BASE + ('' if file == 'index.html' else file)
+    home = file == 'index.html'
+    links = ''.join(f'<li><a href="{f}"{" aria-current=page" if f == file else ""}>{t}</a></li>' for f, t in PAGES.items())
+    ld = f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":"))}</script>' if data else ''
+    logo = '<img class="logo" src="logo.svg" alt="NoteGold">'
+    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#F2F7FD"><meta name="apple-itunes-app" content="app-id=6847222001">
+<meta property="og:type" content="{'website' if home else 'article'}"><meta property="og:site_name" content="NoteGold"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}media/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guides.css">{ld}</head><body class="site"><main>
+{logo if home else f'<a class="home" href="./">{logo}</a>'}
+{body}
+<nav aria-label="Guides"><h2>Learn and practice</h2><ul class="links">{links}</ul></nav>
+<footer><p><a href="./">NoteGold</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a> · <a href="mailto:notegoldapp@gmail.com">notegoldapp@gmail.com</a></p>{'<p>Piano sound made from Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened.</p>' if script else ''}</footer>
+</main>{'<script src="practice.js"></script>' if script else ''}</body></html>
+'''
+    (ROOT / file).write_text(html)
+
+
+def article(file, title, desc):
+    return {'@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'description': desc, 'mainEntityOfPage': BASE + file,
+            'image': BASE + 'media/share.png', 'dateModified': TODAY, 'publisher': {'@type': 'Organization', 'name': 'Wolfe Devs', 'url': BASE}}
+
+
+def guide(file, title, desc, body):
+    page(file, title, desc, body, article(file, title, desc), 'class="trainer"' in body)
+
+
+# ---------------------------------------------------------------- home
+page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
+     'Learn to read sheet music one note at a time. Try free note reading practice here, then keep going with NoteGold on iPhone and iPad.',
+     f'''<h1>Learn to read music, one note at a time</h1>
+<p class="muted">NoteGold teaches sight reading for piano. Try it here: find the note on the keys.</p>
+{trainer('treble', 'staff')}
+{get('Keep going on your iPhone')}
+<div class="screens">
+<figure><video class="screen" autoplay muted loop playsinline preload="none" poster="media/practice.jpg" aria-label="NoteGold practice: a note appears on the staff and the matching piano key is pressed"><source src="media/practice.mp4" type="video/mp4"></video><figcaption>Practice in A flat major</figcaption></figure>
+<figure><video class="screen" autoplay muted loop playsinline preload="none" poster="media/sheet.jpg" aria-label="NoteGold sheet music: Ode to Joy, waiting for each note"><source src="media/sheet.mp4" type="video/mp4"></video><figcaption>Ode to Joy, one note at a time</figcaption></figure>
+</div>
+<h2>What you can do in the app</h2>
+<ul class="card">
+<li><b>Learn</b><span>Guided lessons from middle C</span></li>
+<li><b>Practice</b><span>Note drills in every key</span></li>
+<li><b>Ear training <i>Premium</i></b><span>Hear a note, then find it</span></li>
+<li><b>Sheet music <i>Premium</i></b><span>Play along with your own</span></li>
+<li><b>Your real piano <i>Premium</i></b><span>Connect it by MIDI, or let the microphone listen</span></li>
+</ul>
+<h2>Support</h2>
+<p>Questions, bugs or ideas? Email <a href="mailto:notegoldapp@gmail.com">notegoldapp@gmail.com</a> and we'll get back to you.</p>
+<p>Restore Premium: open NoteGold, tap the profile button at the top right, then "Restore purchases" at the bottom.</p>
+<script>if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('video').forEach(v=>{{v.autoplay=false;v.pause();v.controls=true}})</script>''',
+     {'@context': 'https://schema.org', '@type': 'MobileApplication', 'name': 'NoteGold: Learn to Read Music', 'operatingSystem': 'iOS, iPadOS',
+      'applicationCategory': 'EducationalApplication', 'url': BASE, 'installUrl': 'https://apps.apple.com/app/id6847222001', 'image': BASE + 'icon.png',
+      'description': 'Sight reading practice for piano: guided lessons, note drills in every key, ear training and play-along sheet music.',
+      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'publisher': {'@type': 'Organization', 'name': 'Wolfe Devs'}}, True)
+
+# ---------------------------------------------------------------- practice
+guide('note-reading-practice.html', 'Note Reading Practice: Free Treble and Bass Clef Trainer',
+      'Free online note reading practice for piano. See a note, press the key and hear it. Treble clef, bass clef, both, or only ledger lines. No sign-up.',
+      f'''<h1>Note reading practice</h1>
+<p class="muted">See a note, press its key. Ten notes a round, free, no sign-up. On a computer you can also type the letters A to G.</p>
+{trainer('both', 'staff')}
+<h2>Where to start</h2>
+<p>If you are new, pick Treble and Lines. Play until you get ten out of ten, then switch to Spaces, then mix them. Do the same with Bass. Leave Both and Ledger lines for last.</p>
+<p>When the keys feel easy, turn off the letters. That is closer to a real piano, where nothing is written on the keys.</p>
+<h2>How to get faster</h2>
+<ul class="rows">
+<li><b>Find a landmark first.</b> Know three notes cold: middle C, the G that the treble clef curls around, and the F between the two dots of the bass clef. Count up or down from the closest one.</li>
+<li><b>Look at the shape.</b> From a line to the next space is one step on the keyboard. From a line to the next line skips one white key.</li>
+<li><b>Slow and right beats fast and wrong.</b> Speed comes by itself once you stop guessing.</li>
+<li><b>Little and often.</b> A few minutes every day does more than one long session a week.</li>
+</ul>
+{get()}''')
+
+# ---------------------------------------------------------------- treble
+guide('treble-clef-notes.html', 'Treble Clef Notes: Chart of Lines and Spaces, With Practice',
+      'All the treble clef notes on one chart. The lines are E G B D F and the spaces are F A C E. Learn an easy way to remember them, then practice free.',
+      f'''<h1>Treble clef notes</h1>
+<p class="muted">The lines, from the bottom up, are E, G, B, D and F. The spaces are F, A, C and E.</p>
+{chart('treble', range(28, 41), 'Treble clef notes from middle C to A5 with their letters')}
+<h2>The lines: E G B D F</h2>
+{chart('treble', range(30, 39, 2), 'The treble clef lines from the bottom up: E G B D F')}
+<p>Count from the bottom line up. Many people remember them with the sentence "Every Good Boy Does Fine".</p>
+<h2>The spaces: F A C E</h2>
+{chart('treble', range(31, 38, 2), 'The treble clef spaces from the bottom up: F A C E')}
+<p>From the bottom space up they spell the word FACE.</p>
+<h2>Why it is also called the G clef</h2>
+<p>The curl of the clef wraps around the second line, and the note on that line is G, the first G above middle C. Find that G and you can count to any other note: each step up from a line to a space, or a space to a line, is the next letter.</p>
+<h2>Middle C in the treble clef</h2>
+<p>Middle C sits below the staff on its own short line, called a ledger line. The D next to it hangs just under the bottom line.</p>
+<h2>Practice the treble clef</h2>
+{trainer('treble', 'lines', True)}
+<h2>Which hand plays the treble clef?</h2>
+<p>In piano music the top staff is usually the right hand and has a treble clef. The left hand usually reads the <a href="bass-clef-notes.html">bass clef</a>. Either hand can cross over, and then the clef may change too.</p>
+{get()}''')
+
+# ---------------------------------------------------------------- bass
+guide('bass-clef-notes.html', 'Bass Clef Notes: Chart of Lines and Spaces, With Practice',
+      'All the bass clef notes on one chart. The lines are G B D F A and the spaces are A C E G. Learn an easy way to remember them, then practice free.',
+      f'''<h1>Bass clef notes</h1>
+<p class="muted">The lines, from the bottom up, are G, B, D, F and A. The spaces are A, C, E and G.</p>
+{chart('bass', range(16, 29), 'Bass clef notes from E2 to middle C with their letters')}
+<h2>The lines: G B D F A</h2>
+{chart('bass', range(18, 27, 2), 'The bass clef lines from the bottom up: G B D F A')}
+<p>From the bottom line up: "Good Boys Do Fine Always".</p>
+<h2>The spaces: A C E G</h2>
+{chart('bass', range(19, 26, 2), 'The bass clef spaces from the bottom up: A C E G')}
+<p>From the bottom space up: "All Cows Eat Grass".</p>
+<h2>Why it is also called the F clef</h2>
+<p>The two dots sit on either side of the fourth line, and the note on that line is F, the first F below middle C. Use it as your landmark and count from there.</p>
+<h2>Middle C in the bass clef</h2>
+<p>Middle C is on a short line of its own just above the staff. It is the same key as the middle C below the treble staff.</p>
+<h2>Practice the bass clef</h2>
+{trainer('bass', 'lines', True)}
+<h2>If you already read treble clef</h2>
+<p>The letters move: a note in the same place on the bass staff is named two letters later. The bottom line is E in treble and G in bass. That trick helps at first, but the bass clef gets quick only when you know its notes by themselves, so give it its own practice time.</p>
+{get()}''')
+
+# ---------------------------------------------------------------- ledger
+guide('ledger-line-notes.html', 'Ledger Line Notes: How to Read Notes Above and Below the Staff',
+      'How to read ledger line notes in treble and bass clef, with charts for the notes above and below the staff and free practice for only those notes.',
+      f'''<h1>Ledger line notes</h1>
+<p class="muted">Ledger lines are short lines that carry the staff higher or lower. The letters go on in the same order.</p>
+<h2>Above the treble staff</h2>
+{chart('treble', range(38, 43), 'Notes above the treble staff: F on the top line, then G, A, B and C')}
+<p>The top line is F. G sits on top of it, A is on the first ledger line, B sits above that, and C is on the second.</p>
+<h2>Below the treble staff</h2>
+{chart('treble', range(26, 31), 'Notes below the treble staff: A, B, middle C, D, then E on the bottom line')}
+<p>The bottom line is E. D hangs under it, middle C is on the first ledger line, B hangs under that, and A is on the second.</p>
+<h2>Above the bass staff</h2>
+{chart('bass', range(26, 31), 'Notes above the bass staff: A on the top line, then B, middle C, D and E')}
+<p>The top line is A. B sits on top of it, middle C is on the first ledger line, then D, and E is on the second.</p>
+<h2>Below the bass staff</h2>
+{chart('bass', range(14, 19), 'Notes below the bass staff: C, D, E, F, then G on the bottom line')}
+<p>The bottom line is G. F hangs under it, E is on the first ledger line, then D, and the low C is on the second.</p>
+<h2>Learn the C's first</h2>
+<p>A quick way in: the second ledger line above the treble staff and the second one below the bass staff are both C, and the first ledger line between the two staves is middle C. Count from the closest C.</p>
+<h2>Practice only ledger lines</h2>
+{trainer('both', 'ledger')}
+{get()}''')
+
+# ---------------------------------------------------------------- chart
+guide('piano-notes-chart.html', 'Piano Notes Chart: Every Staff Note and Its Key (Printable)',
+      'A piano notes chart you can print: treble and bass clef notes lined up above the piano keys they belong to, from low C to high C.',
+      f'''<h1>Piano notes chart</h1>
+<p class="muted">Each note stands right above its own key. Every C is gold.</p>
+{keyboard_chart()}
+<p class="noprint"><button type="button" class="again" onclick="print()">Print this chart</button></p>
+<h2>How to use the chart</h2>
+<p>Find middle C first. It is the C closest to the middle of a full piano, just left of a pair of black keys. On the staff it sits between the two sets of lines. Notes to the right of it are usually written in the treble clef, and notes to the left in the bass clef.</p>
+<p>Each move from a line to the next space is one white key. So you never have to learn all 29 notes at once: know a few and count from the nearest.</p>
+<h2>Where the letters are on the piano</h2>
+<ul class="rows">
+<li><b>C</b> is just left of every group of two black keys.</li>
+<li><b>F</b> is just left of every group of three black keys.</li>
+<li><b>The pattern repeats.</b> White keys go A, B, C, D, E, F, G, then start again at A.</li>
+</ul>
+<h2>What about the black keys?</h2>
+<p>A sharp (♯) means the very next key to the right, and a flat (♭) the very next key to the left. So the black key between C and D is C sharp, and it is also D flat.</p>
+<h2>Put the chart away</h2>
+<p>A chart is good for looking notes up. To read without it, you need to recall them yourself. Try a round of <a href="note-reading-practice.html">note reading practice</a> with the letters off and check the chart only when you are stuck.</p>
+{get()}''')
+
+# ---------------------------------------------------------------- beginner guide
+guide('how-to-read-sheet-music.html', "How to Read Sheet Music for Piano: A Beginner's Guide",
+      'Learn how to read sheet music for piano step by step: the staff, both clefs, note lengths, sharps and flats, and a simple way to practice each day.',
+      f'''<h1>How to read sheet music for piano</h1>
+<p class="muted">Sheet music tells you two things: which key to press and how long to hold it. Start with the keys.</p>
+<h2>The staff is a ladder</h2>
+<p>Music is written on five lines called a staff. Notes sit on the lines and in the spaces between them. Higher on the staff means further right on the piano. Notes are named A to G, then the letters start over.</p>
+{chart('treble', range(28, 36), 'The C major scale from middle C on the treble staff')}
+<h2>Two staves, two hands</h2>
+<p>Piano music joins two staves. The top one usually has a treble clef and is for the right hand. The bottom one usually has a bass clef and is for the left. Middle C sits between them.</p>
+<p>Learn one clef at a time. The guides for <a href="treble-clef-notes.html">treble clef notes</a> and <a href="bass-clef-notes.html">bass clef notes</a> each have a chart, and the <a href="piano-notes-chart.html">piano notes chart</a> shows both above the keys.</p>
+<h2>Try your first notes</h2>
+{trainer('treble', 'lines', True)}
+<h2>How long to hold each note</h2>
+<ul class="rows">
+<li><b>Whole note:</b> an open oval with no stem, 4 beats.</li>
+<li><b>Half note:</b> an open oval with a stem, 2 beats.</li>
+<li><b>Quarter note:</b> a filled oval with a stem, 1 beat.</li>
+<li><b>Eighth note:</b> a filled oval with a stem and a flag, half a beat. Two in a row are often joined by a beam.</li>
+</ul>
+<p>These counts are for music where the quarter note is the beat, which covers most beginner pieces. A dot after a note makes it half as long again, so a dotted half note is 3 beats.</p>
+<h2>The two numbers at the start</h2>
+<p>That is the time signature. The top number is how many beats are in each bar, the space between two vertical lines. The bottom one is the kind of note that gets a beat: 4 means a quarter note. So 3/4 is three quarter-note beats in every bar, the feel of a waltz.</p>
+<h2>Sharps, flats and the key signature</h2>
+<p>A sharp (♯) raises a note to the next key on the right. A flat (♭) lowers it to the next key on the left. Sharps or flats written right after the clef are the key signature, and they count for the whole piece. One sharp there means every F is played as F sharp. A natural sign (♮) cancels a sharp or flat for the rest of that bar.</p>
+<h2>A simple daily plan</h2>
+<ul class="rows">
+<li><b>Two minutes of single notes.</b> One clef, until you get ten out of ten.</li>
+<li><b>Five minutes of an easy piece.</b> Say the note, then play it. Keep a slow, steady beat.</li>
+<li><b>Something new each day.</b> If you play a piece until your fingers know it, you stop reading it. Short new pieces keep you reading.</li>
+</ul>
+<h2>Should you write the letters in?</h2>
+<p>Write in the ones you keep missing, not all of them. When every note has a letter, your eyes read the letters and skip the notes.</p>
+{get()}''')
+
+# ---------------------------------------------------------------- for Google
+urls = ['', *PAGES, 'privacy.html', 'terms.html']
+(ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + ''.join(f'<url><loc>{BASE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+# Google reads robots.txt only at the top of a domain, so this one starts to count once the site has its own.
+(ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')
