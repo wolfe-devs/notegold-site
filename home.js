@@ -15,6 +15,15 @@
       for (let i = 0; i < 51; i++) if (![2, 6].includes((i + 5) % 7)) { x.fillStyle = '#14141A'; x.fillRect(i * k + k * 0.69, top + Math.max(0, u[i]) * 14, k * 0.62, (h - top) * 0.6) }
     })
   }
+  // the old rhyme, crossed out when it comes into view
+  {
+    const box = $('.rhyme'), part = (s, frames, duration, delay) => box.querySelector(s).animate(frames, { duration, delay, easing: 'ease-in-out', fill: 'both' })
+    const go = () => { if (CALM) return; part('s path', [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 700, 500); part('h2 span', [{ opacity: 0 }, { opacity: 1 }], 400, 1200); part('.note', [{ opacity: 0 }, { opacity: 1 }], 300, 1500) }
+    box.querySelector('.again').onclick = go
+    box.querySelector('.g').onclick = () => play(midi(32))
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); go() } }, { threshold: 0.5 })
+    io.observe(box)
+  }
   // falling notes on one side, the same song as sheet music on the other
   {
     const box = $('.sides'), c = box.querySelector('canvas'), r = box.querySelector('input'), set = () => box.style.setProperty('--at', r.value + '%')

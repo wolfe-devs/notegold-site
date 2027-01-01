@@ -14,6 +14,15 @@ body{overflow-x:clip}
 .site main>h2:not(.small),.big{font:700 clamp(30px,5vw,44px)/1.12 Fraunces,Georgia,serif;margin:84px 0 18px;text-wrap:balance}
 .site main>h2:first-child{margin-top:20px}
 .full{width:min(1080px,100vw - 44px);margin-left:50%;transform:translateX(-50%)}
+.rhyme{background:#fff;border-radius:20px;padding:clamp(36px,6vw,72px) 20px 32px;margin-top:84px;text-align:center}
+.rhyme h2{font:700 clamp(28px,6.4vw,76px)/1.14 Fraunces,Georgia,serif;margin:0 0 16px}
+.rhyme s{position:relative;display:inline-block;color:#6B7480;text-decoration:none;white-space:nowrap;font-size:min(1em,7.2vw)}
+.rhyme s svg{position:absolute;left:-2%;top:30%;width:104%;height:50%}
+.rhyme h2 span{display:block}
+.rhyme p{margin:0 auto;font-size:19px}
+.rhyme .g{display:block;width:min(560px,92%);margin:12px auto 20px;padding:0;border:0;background:none;cursor:pointer}
+.rhyme .g svg{display:block;width:100%;height:auto}
+.rhyme .g:focus-visible{outline:3px solid #9A6B00}
 .sides{position:relative;height:360px;background:#fff;border-radius:20px;overflow:hidden;--at:50%}
 .sides canvas{position:absolute;inset:0;width:100%;height:100%;background:#14141A}
 .sides .paper{position:absolute;inset:0;background:#fff;display:grid;align-items:center;padding:0 24px;clip-path:inset(0 0 0 var(--at))}

@@ -206,6 +206,9 @@ page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
      'Learn to read sheet music one note at a time. Try free note reading practice here, then keep going with NoteGold on iPhone and iPad.',
      f'''<h2 id="try">Find this note on the keys</h2>
 {trainer('treble', 'staff')}
+<section class="rhyme full"><h2><s>Every Good Boy Does Fine<svg viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M4 34C90 8 180 52 290 26s200 20 306-4" fill="none" stroke="#D93B30" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/></svg></s> <span>Just know it’s a G</span></h2><p>Rhymes make you count lines. Practice makes you see the note.</p>
+<button type="button" class="g" aria-label="Play the G"><svg viewBox="0 20 440 160" aria-hidden="true"><path stroke="{INK}" stroke-width="1.8" d="{''.join(f'M0 {y}H440' for y in range(60, 141, 20))}"/><path fill="{INK}" transform="translate(12 120)" d="{CLEF['treble']}"/><path class="note" fill="{GOLD}" transform="translate(243 120)" d="{HEAD}"/></svg></button>
+<button type="button" class="again">Cross it out again</button></section>
 <h2>Learn the side that works on any piano</h2>
 <p>Falling notes only work inside an app. Sheet music works wherever there is a piano. Drag the line: both sides are Ode to Joy.</p>
 <div class="sides full"><canvas aria-hidden="true"></canvas><div class="paper">{ode(4, 'long')}{ode(2, 'short')}</div><div class="bar"><svg viewBox="0 0 56 56" fill="none" stroke="{INK}" stroke-width="3" aria-hidden="true"><path d="m22 20-8 8 8 8M34 20l8 8-8 8"/></svg></div><input type="range" min="4" max="96" value="50" aria-label="Move the line between falling notes and sheet music"></div>
