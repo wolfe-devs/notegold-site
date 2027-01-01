@@ -4,7 +4,7 @@ Run: pip install qrcode && python3 tools/build.py   (then commit what changed)
 privacy.html, terms.html and the other apps' folders are written by hand and not touched."""
 import io, json, re, pathlib, datetime
 import qrcode, qrcode.image.svg
-from looks import THEMES, KEYS
+from looks import THEMES
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://notegold.app/'  # also in the CNAME file, which points GitHub Pages at the domain
@@ -188,15 +188,13 @@ MOCK = re.sub('#14141A', 'currentColor', ode(2))
 
 
 def looks():
-    """A small screen in the app's own colors. Press a theme or a key look and it changes."""
-    white = ''.join(f'<svg viewBox="0 0 50 150" data-i="{i % 2}"><rect class="w" width="50" height="150"/><svg class="p" width="50" height="112"></svg><text x="25" y="137">{LET[i]}</text></svg>' for i in range(7))
-    black = ''.join(f'<svg class="b" viewBox="0 0 28 100" style="left:{(i + 1) / 7 * 100:.2f}%"><rect class="k" width="28" height="100"/><svg class="p" width="28" height="100"></svg></svg>' for i in (0, 1, 3, 4, 5))
+    """A small screen in the app's own colors. Press a theme and it changes."""
+    white = ''.join(f'<svg viewBox="0 0 50 150"><rect class="w" width="50" height="150"/><text x="25" y="137">{LET[i]}</text></svg>' for i in range(7))
+    black = ''.join(f'<svg class="b" viewBox="0 0 28 100" style="left:{(i + 1) / 7 * 100:.2f}%"><rect class="k" width="28" height="100"/></svg>' for i in (0, 1, 3, 4, 5))
     css = lambda c: ';'.join(f'--{k}:{v}' for k, v in zip(VARS, c))
     themes = ''.join(f'<label><input type="radio" name="theme" value="{css(c)}"{"" if i else " checked"}><i style="background:linear-gradient(135deg,{c[1]} 50%,{c[11]} 50%)"></i><span>{n}</span></label>' for i, (n, d, c) in enumerate(THEMES))
-    plain = ('Black and white', '#FFFFFF', '#14141A', '#CBD5E2', '#5A6472', ['', ''], '')
-    keys = ''.join(f'<label><input type="radio" name="keylook" value="{i}"{"" if i else " checked"}><svg viewBox="0 0 50 50"><rect width="50" height="50" fill="{k[1]}"/>{k[5][0]}<rect x="36" width="14" height="30" fill="{k[2]}"/></svg><span>{k[0]}</span></label>' for i, k in enumerate([plain, *KEYS]))
     return f"""<div class="looks full" style="{css(THEMES[0][2])}"><div class="mock" aria-hidden="true"><div class="mtop"><b>Practice</b><span>C major</span></div><div class="mcard">{MOCK}</div><div class="mrow"><i></i><i></i><i></i><i></i></div><div class="mbtn">Play</div><div class="mkeys">{white}{black}</div></div>
-<div class="pickers"><fieldset><legend>13 color themes</legend>{themes}</fieldset><fieldset><legend>Piano keys</legend>{keys}</fieldset></div></div><script>const KEYLOOKS={json.dumps([k[1:] for k in [plain, *KEYS]], separators=(',', ':'))}</script>"""
+<div class="pickers"><fieldset><legend>13 color themes</legend>{themes}</fieldset></div></div>"""
 
 
 LOUD = 'Start quiet, one hand, then both hands, then the whole song'.split()
@@ -221,7 +219,7 @@ page('index.html', 'NoteGold: Learn to Read Sheet Music for Piano',
 <figure><video class="screen" muted loop playsinline preload="none" width="600" height="1192" data-poster="media/sheet.jpg" aria-label="NoteGold sheet music: Ode to Joy, waiting for each note"><source src="media/sheet.mp4" type="video/mp4"></video><figcaption>Ode to Joy, one note at a time</figcaption></figure>
 </div>
 <h2>Make it look like yours</h2>
-<p>Press a color and the app changes. The color themes come with Premium. The piano keys come in the next update, free: finish a chapter and a new set opens.</p>
+<p>Press a color and the app changes. The color themes come with Premium.</p>
 {looks()}
 <section class="story"><h2>Why I made NoteGold</h2>
 {ode(4, 'long', True)}{ode(2, 'short', True)}

@@ -46,20 +46,10 @@
   }
   // Free and Premium, each with its own chord
   document.querySelectorAll('.book>div').forEach((b, i) => { b.onclick = () => (i ? [28, 30, 32, 34] : [28, 30, 32]).forEach((n) => play(midi(n), 0.45)) })
-  // the app's themes and piano keys
+  // the app's themes
   {
-    const box = $('.looks'), keys = [...box.querySelectorAll('.mkeys>svg')]
-    box.onchange = ({ target: r }) => {
-      if (r.name === 'theme') { box.style.cssText = r.value; play(midi(32), 0.4); return }
-      const [white, black, edge, label, paint, dark] = KEYLOOKS[r.value]
-      for (const s of keys) {
-        const b = s.classList.contains('b'), key = s.querySelector('rect')
-        key.style.fill = b ? black : white
-        if (!b) { key.style.stroke = edge; s.querySelector('text').style.fill = label }
-        s.querySelector('.p').innerHTML = b ? dark : paint[s.dataset.i]
-      }
-      play(midi(28), 0.4)
-    }
+    const box = $('.looks')
+    box.onchange = ({ target: r }) => { box.style.cssText = r.value; play(midi(32), 0.4) }
     // a page kept by the browser comes back with the old choice still pressed
     box.querySelectorAll('input').forEach((r) => { r.checked = r.defaultChecked })
   }
