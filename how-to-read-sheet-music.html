@@ -44,11 +44,15 @@ function pool(clef, notes) {
   for (const c of clef === 'both' ? ['treble', 'bass'] : [clef]) for (let s = -4; s <= 12; s++) if (IN[notes](s)) all.push({ clef: c, n: BOTTOM[c] + s })
   return all
 }
-function staff(q, color) {
-  const y = 140 - 10 * steps(q), ledgers = []
-  for (let l = 160; l <= y; l += 20) ledgers.push(l)
-  for (let l = 40; l >= y; l -= 20) ledgers.push(l)
-  return `<svg viewBox="0 0 320 200" role="img" aria-label="A note on the ${q.clef} staff: ${place(q)}"><path stroke="#14141A" stroke-width="1.8" d="${[60, 80, 100, 120, 140].map((l) => `M0 ${l}H320`).join('')}"/><path fill="#14141A" transform="translate(14 ${q.clef === 'treble' ? 120 : 80})" d="${CLEF[q.clef]}"/><path stroke="#14141A" stroke-width="2.4" d="${ledgers.map((l) => `M166 ${l}h52`).join('')}"/><path fill="${color || '#14141A'}" transform="translate(175 ${y})" d="${HEAD}"/></svg>`
+const BRACE = 'M0 130C5.5 139.6 8.5 146.9 8.5 156.7C8.5 174.1 0.5 194.7 0.5 214.4C0.5 228.4 4.6 247.4 14.1 259.6C14.8 260.6 16.4 259.6 15.9 258.3C10.4 248.2 8.5 236.2 8.5 225.8C8.5 204.8 15.9 185.8 15.9 167.9C15.9 154.9 12.9 142.5 3.7 130C12.7 117.8 15.9 105.3 15.9 92.3C15.9 74.4 8.5 55.2 8.5 34.4C8.5 23.8 10.2 12.1 15.7 2C16.4 0.4 14.5 -0.6 13.8 0.4C4.4 12.9 0.5 31.6 0.5 45.9C0.5 65.6 8.5 86.1 8.5 103.5C8.5 113.4 5.5 120.4 0 130Z'
+/** the note on its staff; with grand, on the treble and bass staffs together */
+function staff(q, color, grand) {
+  const down = grand && q.clef === 'bass' ? 180 : 0, y = 140 + down - 10 * steps(q), ledgers = []
+  for (let l = 160 + down; l <= y; l += 20) ledgers.push(l)
+  for (let l = 40 + down; l >= y; l -= 20) ledgers.push(l)
+  const left = grand ? 22 : 0, right = grand ? 440 : 320, x = grand ? 250 : 175
+  const five = (top, clef) => `<path stroke="#14141A" stroke-width="1.8" d="${[0, 20, 40, 60, 80].map((l) => `M${left} ${top + l}H${right}`).join('')}"/><path fill="#14141A" transform="translate(${left + 14} ${top + (clef === 'treble' ? 60 : 20)})" d="${CLEF[clef]}"/>`
+  return `<svg viewBox="0 ${grand ? '8 440 366' : '0 320 200'}" role="img" aria-label="A note on the ${q.clef} staff: ${place(q)}">${grand ? `${five(60, 'treble')}${five(240, 'bass')}<path stroke="#14141A" stroke-width="1.8" d="M22 60v260"/><path fill="#14141A" transform="translate(1 60)" d="${BRACE}"/>` : five(60, q.clef)}<path stroke="#14141A" stroke-width="2.4" d="${ledgers.map((l) => `M${x - 9} ${l}h52`).join('')}"/><path fill="${color || '#14141A'}" transform="translate(${x} ${y})" d="${HEAD}"/></svg>`
 }
 
 // A recorded piano, one file every six keys. The files come in once the page has
@@ -96,7 +100,7 @@ function trainer(el, id) {
     tries = 0
     q = next
     $('.count').textContent = `Note ${at + 1} of ${ROUND}`
-    $('.music').innerHTML = staff(q)
+    $('.music').innerHTML = staff(q, '', clef === 'both')
     keys.querySelectorAll('button').forEach((b) => b.classList.remove('right', 'wrong', 'help'))
   }
   function pick() {
@@ -135,7 +139,7 @@ function trainer(el, id) {
       if (!tries) clean++
       wait = true
       b.classList.add('right')
-      $('.music').innerHTML = staff(q, '#2F7D4A')
+      $('.music').innerHTML = staff(q, '#2F7D4A', clef === 'both')
       say.textContent = `Yes, ${want}: ${place(q)}.`
       at++
       timer = setTimeout(() => (at < ROUND ? ask(pick()) : finish()), 600)
