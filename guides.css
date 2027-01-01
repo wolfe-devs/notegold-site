@@ -100,3 +100,20 @@ h1[aria-label]{touch-action:pan-y;cursor:default}
 @media print{.making{background:#fff}.making .top,.making .maker>:not(.sheets),.making main>:not(.maker){display:none!important}.making .trainer{padding:0;margin:0;background:none}.making .sheet{border:0;padding:0;margin:0;break-after:page;height:250mm;display:flex;flex-direction:column}.making .sheet:last-child{break-after:auto}.making .sheet svg{flex:1;min-height:0}.making .sheet footer{display:block!important}.making .sheet header{display:flex!important}@page sheet{size:portrait;margin:12mm}.making .sheet{page:sheet}}
 
 @media print{.top>a:last-child{display:none}}
+/* piano-apps-compared.html */
+.apps{border-collapse:collapse;background:#fff;border-radius:20px;overflow:hidden;width:min(1120px,100vw - 44px);margin:28px 0 14px 50%;transform:translateX(-50%);font-size:16.5px;line-height:1.45}
+.apps th,.apps td{text-align:left;vertical-align:top;padding:18px 16px;border-top:1px solid #D5DEEA}
+.apps thead th{border:0;font-size:15px;color:#5A6472;padding-bottom:12px}
+.apps tbody th{font:700 21px/1.25 Fraunces,Georgia,serif;white-space:nowrap}
+.apps tbody tr:first-child{background:#FFEDB3}
+.site .small.muted{font-size:15px}
+.why{display:grid;grid-template-columns:220px 1fr;gap:36px;align-items:center;margin:24px 0 36px}
+.why img{display:block;width:100%;height:auto;border-radius:22px;border:6px solid #14141A}
+.why .rows{margin:0}
+.views{display:grid;grid-template-columns:1fr 1.7fr;gap:20px;margin:24px 0 36px}
+.views figure{margin:0;display:flex;flex-direction:column}
+.views figure>svg,.views .paper{flex:1;width:100%;min-height:0;border-radius:16px;overflow:hidden}
+.views .paper{background:#fff;display:grid;align-items:center;padding:0 16px}
+.views .ode{display:block;width:100%;height:auto}
+.views figcaption{margin-top:8px;font-size:15px;color:#5A6472}
+@media(max-width:700px){.apps,.apps tbody,.apps tr,.apps th,.apps td{display:block;white-space:normal}.apps thead{display:none}.apps tr{padding:20px 18px;border-top:1px solid #D5DEEA}.apps tr:first-child{border:0}.apps tbody th,.apps td{border:0;padding:0}.apps td{margin-top:12px}.apps td:before{content:attr(data-h);display:block;font-size:14px;color:#5A6472}.why{grid-template-columns:1fr;gap:22px}.why img{max-width:230px;margin:0 auto}.views{grid-template-columns:1fr}.views figure:first-child{max-width:240px}.views .paper{padding:20px 12px}}

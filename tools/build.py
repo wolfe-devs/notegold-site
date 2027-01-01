@@ -73,6 +73,17 @@ G = dict(re.findall(r"const (QUARTER|HALF|FOUR) = '([^']+)'", js))
 FLAG = 'M19 63.2C19 63.2 21.1 55.6 21.1 49.4C21.1 39.4 17 29.9 11.9 21.9C7.8 15.6 4.5 8.7 3.2 1C3 -0.2 2.3 -0.7 1.5 -0.7C0.6 -0.7 0 -0.5 0 0.5V19.6C5.3 20.6 12.9 31.4 15.8 38.2C17 41 17.7 45.5 17.7 50.2C17.7 53.8 17.1 57.6 15.8 61.2C15.6 61.7 15.5 62.1 15.5 62.4C15.5 63.7 16.3 64.4 16.8 64.7C16.9 64.8 17 64.8 17.2 64.8C17.8 64.8 18.7 64.3 19 63.2Z'  # Bravura, the flag of an eighth note with its stem up
 
 
+def chord():
+    """The C chord on the treble staff, next to the F chord in the spaces."""
+    w, s = 420, [f'<path stroke="{INK}" stroke-width="1.8" d="' + ''.join(f'M0 {y}H420' for y in range(60, 141, 20)) + f'"/><path fill="{INK}" transform="translate(12 120)" d="{CLEF["treble"]}"/>']
+    for x, notes, name in ((160, (28, 30, 32), 'C chord'), (320, (31, 33, 35), 'F chord')):
+        if notes[0] == 28:
+            s.append(f'<path stroke="{INK}" stroke-width="2.4" d="M{x - 25} 160h50"/>')
+        s += [note(x, 140 - 10 * (n - TREBLE)) for n in notes] + [f'<text x="{x}" y="204">{name}</text>']
+    label = 'C chord: middle C, E and G on three lines. F chord: F, A and C in three spaces.'
+    return f'<div class="wide"><svg class="chart" style="max-width:520px" viewBox="0 30 {w} 186" role="img" aria-label="{label}">{"".join(s)}</svg></div>'
+
+
 def ode(bars, cls='', letters=False):
     """Ode to Joy, the first 2 or 4 bars, with the letters written over the notes if asked."""
     song = [30, 30, 31, 32, 32, 31, 30, 29, 28, 28, 29, 30, 30, 29, 29][:{2: 8, 4: 15}[bars]]
@@ -138,11 +149,14 @@ PAGES = {
     'sight-reading-trainer.html': 'Sight reading trainer',
     'note-reading-practice.html': 'Note reading practice',
     'how-to-read-sheet-music.html': 'How to read sheet music',
+    'read-sheet-music-faster.html': 'Read sheet music faster',
+    'play-piano-but-cant-read-music.html': 'Play piano but can’t read music',
     'piano-notes-chart.html': 'Piano notes chart',
     'treble-clef-notes.html': 'Treble clef notes',
     'bass-clef-notes.html': 'Bass clef notes',
     'ledger-line-notes.html': 'Ledger line notes',
     'note-naming-worksheets.html': 'Note naming worksheets',
+    'piano-apps-compared.html': 'Piano apps compared',
 }
 
 
@@ -426,6 +440,129 @@ guide('how-to-read-sheet-music.html', "How to Read Sheet Music for Piano: A Begi
 <h2>Should you write the letters in?</h2>
 <p>Write in the ones you keep missing, not all of them. When every note has a letter, your eyes read the letters and skip the notes.</p>
 {get()}''')
+
+# ---------------------------------------------------------------- faster
+guide('read-sheet-music-faster.html', 'How to Read Sheet Music Faster: Free One-Minute Test',
+      'How to read sheet music faster on piano: take a free one-minute note reading test, then learn a few landmark notes, read the distance and look ahead.',
+      f'''<h1>How to read sheet music faster</h1>
+<p class="muted">You get faster when you stop naming every note. Know a few notes cold, read the distance to the next one, and read something new each day. First, see how fast you are now.</p>
+{tool('speed', 'speed.js')}
+<h2>Know four notes without counting</h2>
+<p>If you count up from the bottom line each time, every note costs you a second or two. Pick a few notes you know at once and start from the closest one: middle C, the G the treble clef curls around, the F between the bass clef’s dots, and the C in the third space of the treble staff.</p>
+{chart('treble', [28, 32, 35], 'Middle C, G and the next C on the treble staff')}
+<h2>Read the distance, not the letter</h2>
+<p>Once your hand is on the first note, you seldom need the name of the next one. From a line to the next space is the very next white key. From a line to the next line skips one key. So three notes on three lines in a row are play one, skip one, each time.</p>
+{chart('treble', [30, 31, 32, 34, 36], 'E to F to G are steps, then G to B to D are skips')}
+<p>Here E, F and G are steps. Then B and D are skips.</p>
+<h2>Keep your eyes on the page</h2>
+<p>Each time you look down at your hands, you have to find your place again. Use easy music where your hand stays put, and feel for the groups of two and three black keys. Good sight readers also <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8612695/" rel="nofollow">look further ahead</a> of the note they are playing. Start with one note ahead.</p>
+<h2>Don’t stop to fix mistakes</h2>
+<p>When you read, keep a slow beat and go on, even after a wrong note. Going back trains you to go back. If you have to stop often, the piece is too hard for reading practice. Save it for when you learn a piece properly.</p>
+<h2>Read something new every day</h2>
+<p>After a few tries your fingers know a tune and you are no longer reading it. Use short, easy pieces and play each one only two or three times. The <a href="sight-reading-trainer.html">sight reading trainer</a> writes four new bars whenever you ask.</p>
+<h2>Ten minutes a day</h2>
+<ul class="rows">
+<li><b>Two minutes:</b> the test above, once in each clef.</li>
+<li><b>Three minutes:</b> only the notes you missed, in <a href="note-reading-practice.html">note reading practice</a>.</li>
+<li><b>Five minutes:</b> easy music you have never played, slowly and without stopping.</li>
+</ul>
+<h2>How long does it take?</h2>
+<p>That depends on where you start and how often you read, so nobody can give you an honest number. Take the test on the same day each week and write down your score. If it stops going up, look at which notes you still miss. Often it’s just two or three of them.</p>
+{get('Get faster a few minutes a day')}''')
+
+# ---------------------------------------------------------------- plays already
+guide('play-piano-but-cant-read-music.html', "Play Piano but Can't Read Music? Here Is How to Start",
+      'You play piano by ear, from chords or from videos, but can’t read sheet music? Use what your hands already know and learn to read with songs you can play.',
+      f'''<h1>You play piano but can’t read music</h1>
+<p class="muted">You have a head start. Your hands know the keys, and your ears tell you when a note is wrong. All that’s missing is the link between the page and the keys.</p>
+<h2>Start with a tune you know</h2>
+<p>Look at the music for a tune you can already play. This is Ode to Joy. Play it, and watch the notes go up when your hand goes up and stay level when you repeat a key.</p>
+<div class="wide">{ode(2)}</div>
+<p>It starts on E, the bottom line. Because you know how it should sound, you can check yourself without a teacher.</p>
+<h2>If you know chords, you know shapes</h2>
+<p>A C chord is C, E and G: play one, skip one, play one. On the page it looks the same. The three notes stack up on neighboring lines, or on neighboring spaces, with none left out between them.</p>
+{chord()}
+<p>So when you see three notes stacked like this, find the bottom one and let your hand make the shape it already knows.</p>
+<h2>Match notes to keys</h2>
+<p>Begin with the lines of one clef. Press the key for each note, and turn off the letters as soon as you can.</p>
+{trainer('treble', 'lines')}
+<h2>Don’t write in every letter</h2>
+<p>When each note has its letter above it, you read the letters. Write in only the ones you keep missing, and erase them after a few days.</p>
+<h2>A plan for four weeks</h2>
+<ul class="rows">
+<li><b>Week 1:</b> <a href="treble-clef-notes.html">treble clef</a> lines, then spaces. Right hand only.</li>
+<li><b>Week 2:</b> <a href="bass-clef-notes.html">bass clef</a> lines, then spaces. Left hand only.</li>
+<li><b>Week 3:</b> both clefs, and the music for two songs you can already play.</li>
+<li><b>Week 4:</b> one short, easy piece each day that you have never heard.</li>
+</ul>
+<p>The early pieces will feel far too easy for your hands. That’s right, because this time you are training your eyes. If a week isn’t enough, stay on it a little longer.</p>
+<h2>Do you have to learn to read?</h2>
+<p>No. Plenty of good players go by ear or from chords, and you can keep doing that. Reading lets you play a piece you have never heard, learn from any songbook, and play with people who hand you a page.</p>
+{get('Learn to read from the first note')}''')
+
+# ---------------------------------------------------------------- other apps
+# Every fact about another app comes from its own App Store page or website. Check them all again before changing CHECKED.
+CHECKED = 'January 1, 2027'
+# The yearly price goes up on Jan 18 2027, midnight Pacific. After that, write the new price here and drop the script.
+PRICE = """<span id="price">$4.99 a year until January 17, then $24.99</span><script>if(Date.now()>=1800259200000)document.getElementById('price').textContent='$24.99 a year'</script>"""
+APPS = [('NoteGold', 'Notes on the staff. The ones you miss come back until you know them.', 'PDF, picture, MusicXML or MIDI, with Premium', 'iPhone and iPad', f'Core lessons and practice in every key are free. Premium is {PRICE}, or one payment for good.'),
+        ('Simply Piano', 'Courses and a song library. Reading sheet music is part of the lessons.', 'Not listed', 'iPhone, iPad and Android', 'Two free courses. 12-month plans are listed from $95.99 to $149.99.'),
+        ('flowkey', 'Video of a pianist, with the sheet music. The full page shows on a tablet.', 'Not listed', 'iPhone, iPad, Android and the web', 'Some lessons and classical songs are free. The rest is a monthly or yearly plan.'),
+        ('Synthesia', 'Falling notes, sheet music or both.', 'MIDI, after you unlock it', 'iPad, Android tablets, Windows and Mac', 'More than 20 songs are free. Its website lists one payment of $39.'),
+        ('Piano Marvel', 'Reading lessons, more than 25,000 songs and a sight reading test.', 'MusicXML, MIDI or audio', 'iPhone, iPad, Android, Windows and Mac', 'A free plan with limited lessons and songs. Premium is $129.99 a year.'),
+        ('Note Rush', 'Note flash cards. It listens while you play each one.', 'Not listed. You can make your own note sets.', 'iPhone, iPad and Android', '$8.99 once.')]
+
+
+def two_views():
+    """The first two bars of Ode to Joy as falling notes and as sheet music."""
+    steps = [2, 2, 3, 4, 4, 3, 2, 1]
+    blocks = ''.join(f'<rect x="{s * 40 + 5}" y="{174 - 24 * i}" width="30" height="20" rx="4" fill="{"#F5C94E" if s % 2 == 0 else "#8FC7C2"}"/>' for i, s in enumerate(steps))
+    white = ''.join(f'<rect x="{i * 40 + .5}" y="200" width="39" height="60" fill="#fff"/>' for i in range(7))
+    black = ''.join(f'<rect x="{x * 40 - 12}" y="200" width="24" height="36" fill="{INK}"/>' for x in (1, 2, 4, 5, 6))
+    return (f'<div class="views"><figure><svg viewBox="0 0 280 260" role="img" aria-label="Ode to Joy as colored blocks that fall onto piano keys"><rect width="280" height="260" fill="{INK}"/>{blocks}{white}{black}</svg><figcaption>Falling notes</figcaption></figure>'
+            f'<figure><div class="paper">{ode(2)}</div><figcaption>Sheet music</figcaption></figure></div>')
+
+
+HEADS = ['App', 'How you learn', 'Your own sheet music', 'Where it runs', 'What it costs']
+guide('piano-apps-compared.html', 'Piano Apps Compared: Simply Piano, flowkey and Alternatives',
+      'Looking for an alternative to Simply Piano, flowkey or Synthesia? See how six piano apps teach reading, what you can add and what they cost.',
+      f'''<h1>The piano app for reading real sheet music</h1>
+<p class="muted">NoteGold teaches you to read, so you can play from any book, on any piano. Here is how it compares with five other piano apps.</p>
+<table class="apps full"><thead><tr>{''.join(f'<th scope="col">{h}</th>' for h in HEADS)}</tr></thead><tbody>{''.join('<tr><th scope="row">' + a[0] + '</th>' + ''.join(f'<td data-h="{h}">{c}</td>' for h, c in zip(HEADS[1:], a[1:])) + '</tr>' for a in APPS)}</tbody></table>
+<p class="muted small">US prices, checked {CHECKED}. “Not listed” means we didn’t find it on the app’s own page.</p>
+<h2>What NoteGold does for you</h2>
+<div class="why"><img src="media/sheet.jpg" width="600" height="1192" loading="lazy" alt="Ode to Joy in NoteGold, with the next note marked on the staff and on the piano"><ul class="rows">
+<li><b>It knows which notes you miss.</b> Those come back more often until you have them.</li>
+<li><b>Your music goes in.</b> Add a PDF, take a picture of a page, or open a MusicXML or MIDI file.</li>
+<li><b>It waits for you.</b> Play on your own piano, and the music moves on when you press the right key.</li>
+<li><b>Hard songs get easier.</b> Change the key or simplify the piece, then work up to the real one.</li>
+<li><b>It costs less.</b> The core lessons are free. A year of Premium costs less than any other yearly price shown in this table.</li>
+</ul></div>
+<h2>Falling notes or sheet music</h2>
+<p>Here is the start of Ode to Joy twice. Falling notes show you which key comes next, so you can play something right away. Sheet music takes longer to learn, but then you can play from any book, on any piano, with no app.</p>
+{two_views()}
+<h2>NoteGold or Simply Piano?</h2>
+<p>NoteGold is the better pick if reading is what holds you back, or if you want to practice from your own sheets. Simply Piano is built around its courses and its library of popular songs, so choose it if those songs are what keep you going.</p>
+<h2>NoteGold or flowkey?</h2>
+<p>With NoteGold you read the notes yourself, and you can add the pieces you already have. flowkey shows a pianist’s hands next to the music and has its own song library, so it suits people who learn by watching.</p>
+<h2>NoteGold or Synthesia?</h2>
+<p>NoteGold has lessons that teach you the staff one note at a time, and it takes music on paper or in a PDF. Synthesia is known for falling notes. It can show sheet music too, and it’s a good fit if you have a lot of MIDI files.</p>
+<h2>NoteGold or Piano Marvel?</h2>
+<p>Both apps take reading seriously. NoteGold costs less, and you can take a picture of a sheet and play it. Piano Marvel has a much bigger library and a sight reading test, and it has plans for schools.</p>
+<h2>NoteGold or Note Rush?</h2>
+<p>Note Rush is a good flash card game for single notes, and teachers can send note sets to students. NoteGold drills single notes too, then goes on to lessons and whole pieces.</p>
+<h2>Where the others are ahead</h2>
+<ul class="rows">
+<li><b>Android.</b> All five run on Android, Synthesia on tablets only. NoteGold is only for iPhone and iPad so far.</li>
+<li><b>Popular songs.</b> Simply Piano and flowkey have hit songs inside. Ours are mostly classical, and for pop you add sheets you own.</li>
+<li><b>Video.</b> flowkey films a pianist’s hands for its songs. We don’t.</li>
+<li><b>Your real piano.</b> In NoteGold, playing by MIDI or mic is part of Premium. Note Rush includes both in its one price.</li>
+<li><b>Ads.</b> The free version of NoteGold has them. Premium takes them away.</li>
+</ul>
+<h2>Try reading a few notes</h2>
+{trainer('treble', 'lines', True)}
+{get('Start with one note')}
+<p class="muted small">Facts from {', '.join(f'<a href="{u}" rel="nofollow">{n}</a>' for n, u in [('Simply Piano', 'https://apps.apple.com/us/app/id1019442026'), ('flowkey', 'https://apps.apple.com/us/app/id1020357408'), ('Synthesia', 'https://synthesia.app/'), ('Piano Marvel', 'https://pianomarvel.com/pricing'), ('Note Rush', 'https://apps.apple.com/us/app/id1083801827')])}. The names belong to their owners, who have nothing to do with this page. We make NoteGold.</p>''')
 
 # ---------------------------------------------------------------- for Google
 urls = ['', *PAGES, 'privacy.html', 'terms.html']
