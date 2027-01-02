@@ -5,6 +5,7 @@ privacy.html, terms.html and the other apps' folders are written by hand and not
 import io, json, re, pathlib, datetime
 import qrcode, qrcode.image.svg
 from looks import THEMES
+from songs import SONGS
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = 'https://notegold.app/'  # also in the CNAME file, which points GitHub Pages at the domain
@@ -70,7 +71,49 @@ def keyboard_chart():
 
 
 G = dict(re.findall(r"const (QUARTER|HALF|FOUR) = '([^']+)'", js))
-FLAG = 'M19 63.2C19 63.2 21.1 55.6 21.1 49.4C21.1 39.4 17 29.9 11.9 21.9C7.8 15.6 4.5 8.7 3.2 1C3 -0.2 2.3 -0.7 1.5 -0.7C0.6 -0.7 0 -0.5 0 0.5V19.6C5.3 20.6 12.9 31.4 15.8 38.2C17 41 17.7 45.5 17.7 50.2C17.7 53.8 17.1 57.6 15.8 61.2C15.6 61.7 15.5 62.1 15.5 62.4C15.5 63.7 16.3 64.4 16.8 64.7C16.9 64.8 17 64.8 17.2 64.8C17.8 64.8 18.7 64.3 19 63.2Z'  # Bravura, the flag of an eighth note with its stem up
+SHARP = 'M19 -9.4C19.5 -9.7 19.9 -10.3 19.9 -10.8V-16.5C19.9 -16.9 19.7 -17.1 19.4 -17.1C19.2 -17.1 19.1 -17.1 19 -17C19 -17 17.4 -16.4 17 -16.3C16.4 -16.3 15.8 -16.7 15.8 -17.4V-27.1C15.8 -27.6 15.4 -28 14.7 -28C13.9 -28 13.4 -27.6 13.4 -27.1V-16.7C13.4 -15.9 13.1 -14.9 12.4 -14.4C11.4 -13.8 8.7 -12.7 7.4 -12.4C6.6 -12.4 6.4 -13.4 6.4 -14V-23.6C6.4 -24.1 5.8 -24.5 5.3 -24.5C4.5 -24.5 4 -24.1 4 -23.6V-12.8C4 -11.7 3.5 -10.9 3 -10.6C2.6 -10.4 1 -9.8 1 -9.8C0.4 -9.6 0 -9 0 -8.5V-2.8C0 -2.3 0.2 -2.1 0.7 -2.1L0.9 -2.2C1 -2.2 2.2 -2.6 2.8 -3L2.9 -3C3.5 -3 4 -2.2 4 -1.6V6.3C4 7.2 3.6 7.9 3.1 8.2C2.6 8.3 1 9 1 9C0.4 9.2 0 9.8 0 10.3V16C0 16.5 0.2 16.7 0.7 16.7L0.9 16.6C1 16.6 2.1 16.2 2.8 15.9C2.9 15.8 3 15.8 3 15.8C3.6 15.8 4 16.7 4 17.1V27C4 27.4 4.5 27.8 5 27.8C5.8 27.8 6.4 27.4 6.4 27V15.8C6.4 14.8 6.8 14.2 7.2 14.1L12.1 12.1C12.1 12.1 12.2 12.1 12.2 12.1L12.3 12C13 12 13.4 13 13.4 13.4V23.4C13.4 23.9 13.9 24.3 14.5 24.3C15.4 24.3 15.8 23.9 15.8 23.4V12.1C15.8 11.4 16.2 10.5 16.7 10.2C17.3 10 19 9.4 19 9.4C19.5 9.1 19.9 8.5 19.9 8V2.3C19.9 1.9 19.7 1.7 19.4 1.7C19.2 1.7 19.1 1.7 19 1.8L16.9 2.6C16.4 2.6 15.8 2.1 15.8 1.1V-6.3C15.8 -6.9 16.2 -8.4 16.9 -8.6ZM13.4 3.6C13 5.2 9.2 6.8 7.4 6.8C6.9 6.8 6.5 6.6 6.4 6.4C6.2 6.1 6.2 4.3 6.2 2.4C6.2 -0.1 6.2 -2.9 6.4 -3.5C6.6 -4.9 10.2 -6.6 12.2 -6.6C12.8 -6.6 13.3 -6.4 13.4 -6.1C13.6 -5.7 13.8 -3.7 13.8 -1.5C13.8 0.6 13.6 2.9 13.4 3.6Z'
+FLAT = 'M1 13.6C1.2 13.9 1.4 14 1.7 14C1.9 14 2.2 13.8 2.2 13.8C4.6 12.5 6.5 10.3 8.5 9C15.6 4 18.1 -0.9 18.1 -4.6C18.1 -9.1 14.6 -12 10.9 -12.2C9.5 -12.2 7.6 -11.6 6.5 -10.9C6 -10.5 5.1 -9.8 4.7 -9.8C4.6 -9.8 4.5 -9.8 4.3 -9.8C3.8 -10.1 3.4 -10.6 3.4 -11.2C3.5 -13 4 -32.2 4 -33.8C4 -34.6 3.3 -35.1 2.5 -35.1C1.4 -35.1 0.1 -34.3 0 -32.9C0 -32.9 0.3 12.8 1 13.6ZM3.8 6.5C3.8 6.5 3.5 1.7 3.5 -1.5C3.5 -2.8 3.6 -3.8 3.7 -4.1C4.2 -5.7 7.4 -8 9.3 -8C11.6 -8 12.6 -5.4 12.6 -3.4C12.6 1 8.9 5.3 5.4 7.4C5.1 7.6 4.9 7.7 4.6 7.7C3.9 7.7 3.8 6.9 3.8 6.5Z'
+FLAG = re.search(r"const FLAG = '([^']+)'", js).group(1)  # Bravura, like the sharp and the flat
+
+
+MAJOR = 'C♭ G♭ D♭ A♭ E♭ B♭ F C G D A E B F♯ C♯'.split()
+MINOR = 'A♭ E♭ B♭ F C G D A E B F♯ C♯ G♯ D♯ A♯'.split()
+SIGNED = {'treble': ([38, 35, 39, 36, 33, 37, 34], [34, 37, 33, 36, 32, 35, 31]), 'bass': ([24, 21, 25, 22, 19, 23, 20], [20, 23, 19, 22, 18, 21, 17])}
+
+
+def signature(n, clefs=('treble',), w=250):
+    """A key signature on its staff: n sharps, or -n flats."""
+    s = []
+    for i, clef in enumerate(clefs):
+        top, bottom = 60 + 130 * i, TREBLE if clef == 'treble' else BASS
+        s.append(f'<path stroke="{INK}" stroke-width="1.8" d="' + ''.join(f'M0 {top + l}H{w}' for l in range(0, 81, 20)) + f'"/><use href="#{clef}" x="12" y="{top + (60 if clef == "treble" else 20)}"/>')
+        for k, at in enumerate(SIGNED[clef][0 if n > 0 else 1][:abs(n)]):
+            s.append(f'<use href="#{"sharp" if n > 0 else "flat"}" x="{80 + k * 21}" y="{top + 80 - 10 * (at - bottom)}"/>')
+    what = f'{abs(n)} {"sharp" if n > 0 else "flat"}{"" if abs(n) == 1 else "s"}' if n else 'No sharps or flats'
+    return f'<svg viewBox="0 25 {w} {150 + 130 * (len(clefs) - 1)}" role="img" aria-label="{what}">{"".join(s)}</svg>'
+
+
+# the shapes once, used by every signature on the page
+SHAPES = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + ''.join(f'<path id="{k}" fill="{INK}" d="{d}"/>' for k, d in {**CLEF, 'sharp': SHARP, 'flat': FLAT}.items()) + '</defs></svg>'
+
+
+def signatures():
+    """All 15, from none to seven sharps, then one to seven flats."""
+    rows = ''
+    for n in [*range(8), *range(-1, -8, -1)]:
+        order = ('FCGDAEB' if n > 0 else 'BEADGCF')[:abs(n)]
+        rows += f'<tr><td class="sig">{signature(n, ("treble", "bass"))}</td><th scope="row">{MAJOR[n + 7]} major</th><td data-h="Minor key">{MINOR[n + 7]} minor</td><td data-h="{"Sharps" if n >= 0 else "Flats"}">{" ".join(x + ("♯" if n > 0 else "♭") for x in order) or "None"}</td></tr>'
+    return f'<table class="signs"><thead><tr><th scope="col">Signature</th><th scope="col">Major key</th><th scope="col">Minor key</th><th scope="col">Sharps or flats</th></tr></thead><tbody>{rows}</tbody></table>'
+
+
+def letters(song):
+    """The song as plain letters, four bars to a line."""
+    name = lambda n: LET[n % 7]
+    short = sum(b for _, b in song['bars'][0]) < song['beats']
+    bars = [' '.join(name(n) for n, _ in bar) for bar in song['bars']]
+    if short:
+        bars[:2] = [f'{bars[0]} | {bars[1]}']
+    return '<p class="letters">' + '<br>'.join(' | '.join(bars[i:i + 4]) for i in range(0, len(bars), 4)) + '</p>'
 
 
 def chord():
@@ -131,8 +174,12 @@ def trainer(clef, notes, fixed=False):
             '<script>trainer(document.currentScript.previousElementSibling)</script>')
 
 
-def tool(cls, file):
-    return f'<div class="trainer {cls}" data-app="{APPH}"><noscript>This needs JavaScript.</noscript></div><script>{(ROOT / file).read_text()}</script>'
+def data_js(d):
+    return ''.join(f'const {k}={json.dumps(v, ensure_ascii=False, separators=(",", ":"))}\n' for k, v in (d or {}).items())
+
+
+def tool(cls, file, data=None):
+    return f'<div class="trainer {cls}" data-app="{APPH}"><noscript>This needs JavaScript.</noscript></div><script>{data_js(data)}{(ROOT / file).read_text()}</script>'
 
 
 KICK = 'https://www.kickstarter.com/projects/notegold/notegold-for-android-learn-to-read-sheet-music'
@@ -155,7 +202,11 @@ PAGES = {
     'treble-clef-notes.html': 'Treble clef notes',
     'bass-clef-notes.html': 'Bass clef notes',
     'ledger-line-notes.html': 'Ledger line notes',
+    'easy-piano-songs-with-letters.html': 'Easy piano songs with letters',
+    'music-note-flashcards.html': 'Music note flash cards',
+    'key-signature-chart.html': 'Key signature chart and quiz',
     'note-naming-worksheets.html': 'Note naming worksheets',
+    'blank-sheet-music.html': 'Blank sheet music',
     'piano-apps-compared.html': 'Piano apps compared',
 }
 
@@ -499,6 +550,96 @@ guide('play-piano-but-cant-read-music.html', "Play Piano but Can't Read Music? H
 <h2>Do you have to learn to read?</h2>
 <p>No. Plenty of good players go by ear or from chords, and you can keep doing that. Reading lets you play a piece you have never heard, learn from any songbook, and play with people who hand you a page.</p>
 {get('Learn to read from the first note')}''')
+
+# ---------------------------------------------------------------- songs with letters
+S = {s['name']: s for s in SONGS}
+guide('easy-piano-songs-with-letters.html', 'Easy Piano Songs With Letters: Free Sheet Music to Play',
+      'Easy piano songs with letters over the notes: Happy Birthday, Ode to Joy, Twinkle Twinkle, Mary Had a Little Lamb and Jingle Bells. Play or print free.',
+      f'''<h1>Easy piano songs with letters</h1>
+<p class="muted">Five songs you already know, on white keys only. Play them right here, print them, and take the letters away when you are ready.</p>
+{tool('maker songs', 'songs.js', {'SONGS': SONGS})}
+<h2>Happy Birthday piano notes</h2>
+{letters(S['Happy Birthday'])}
+<p>It starts on the G above middle C and goes up to the next G. That big jump, in the third line of the words, is the only hard part. This easy version uses two even short notes at the start of each line.</p>
+<h2>Ode to Joy piano notes</h2>
+{letters(S['Ode to Joy'])}
+<p>Put your thumb on middle C and one finger on each key up to G. Your hand never has to move.</p>
+<h2>Twinkle Twinkle Little Star piano notes</h2>
+{letters(S['Twinkle, Twinkle, Little Star'])}
+<p>The first jump is from C up to G. The last four bars are the same as the first four, so you only learn two parts.</p>
+<h2>Mary Had a Little Lamb piano notes</h2>
+{letters(S['Mary Had a Little Lamb'])}
+<p>Only four different keys: C, D, E and G. It’s a good first song.</p>
+<h2>Jingle Bells piano notes</h2>
+{letters(S['Jingle Bells'])}
+<p>This is the chorus. It starts with the same key pressed over and over, so watch how long each note is.</p>
+<h2>How to stop needing the letters</h2>
+<p>Letters are fine for the first few tries. If they stay, your eyes read them and skip the notes. Play a song with every letter, then with only the first one in each bar, then with none. The song helps you, because you can hear when a note is wrong.</p>
+<p>When that works, read something you have never heard in the <a href="sight-reading-trainer.html">sight reading trainer</a>, or find out <a href="read-sheet-music-faster.html">how fast you read</a>.</p>
+{get('Read songs without the letters')}''')
+
+# ---------------------------------------------------------------- flash cards
+guide('music-note-flashcards.html', 'Music Note Flash Cards: Free Online and Printable',
+      'Free music note flash cards for treble and bass clef. Flip them online with sound, or print them with the answers on the back. Ledger lines included.',
+      f'''<h1>Music note flash cards</h1>
+<p class="muted">Flip them here and hear each note, or print a set with the answers on the back. Free, with no sign-up.</p>
+{tool('maker cards', 'cards.js')}
+<h2>How to print them</h2>
+<ul class="rows">
+<li><b>Two-sided.</b> Choose two-sided printing and flip on the long edge. Each letter lands behind its note.</li>
+<li><b>Thicker paper.</b> Card stock keeps the answer from showing through.</li>
+<li><b>Cut along the lines.</b> There are nine cards on a page.</li>
+</ul>
+<h2>How to use them</h2>
+<ul class="rows">
+<li><b>Start small.</b> Take the five lines of one clef. Add the spaces when the lines are easy.</li>
+<li><b>Say it, then play it.</b> Name the note, then find it on the piano. Reading is only useful once your hand knows where to go.</li>
+<li><b>Keep the hard ones close.</b> Put a card you missed a few places back, not at the bottom, so you see it again soon.</li>
+<li><b>Mix the order.</b> If you always go from the bottom line up, you learn to count instead of read.</li>
+</ul>
+<h2>When to put the cards away</h2>
+<p>Cards teach single notes. Music is notes next to each other, so move on to short lines as soon as you know most of a set. The <a href="sight-reading-trainer.html">sight reading trainer</a> has new ones every time, and <a href="easy-piano-songs-with-letters.html">easy songs</a> are a friendly next step.</p>
+{get('Cards that remember what you miss')}''')
+
+# ---------------------------------------------------------------- key signatures
+guide('key-signature-chart.html', 'Key Signature Chart: All 15 Keys, With a Free Quiz',
+      'A key signature chart with all 15 major keys and their minor keys in treble and bass clef, two quick ways to name any key, and a free quiz.',
+      f'''<h1>Key signature chart</h1>
+<p class="muted">The sharps or flats right after the clef tell you which notes change all through the piece. Here is every signature, and a quiz to learn them.</p>
+<h2>How to name a key with sharps</h2>
+<p>Look at the last sharp, the one furthest right. The key is named after the very next piano key up. If the last sharp is C♯, the key is D major.</p>
+<h2>How to name a key with flats</h2>
+<p>Look at the flat before the last one. That is the key. If the flats are B♭, E♭ and A♭, the key is E♭ major. One flat is F major, and you have to remember that one.</p>
+<h2>Key signature quiz</h2>
+{SHAPES}{tool('keysig', 'keysig.js', {'SIGNS': [{'n': n, 'names': [f'{MAJOR[n + 7]} major', f'{MINOR[n + 7]} minor'], 'svg': signature(n)} for n in range(-7, 8)]})}
+<h2>All the key signatures</h2>
+{signatures()}
+<h2>Major or minor?</h2>
+<p>Each signature belongs to one major key and one minor key. The minor key starts three keys lower on the piano, counting black and white: from C down to A. To tell which one a piece is in, look at the last bass note. It is usually the home note.</p>
+<h2>The order never changes</h2>
+<p>Sharps are always written F C G D A E B. Flats go the other way: B E A D G C F. So three sharps are always F, C and G, in every piece.</p>
+<h2>What to do with it when you play</h2>
+<p>Before you start, say the changed notes out loud and touch those black keys. One sharp means every F is F♯, high or low. New to sharps and flats? Start with <a href="how-to-read-sheet-music.html">how to read sheet music</a>.</p>
+{get('Practice reading in every key')}''')
+
+# ---------------------------------------------------------------- blank paper
+guide('blank-sheet-music.html', 'Blank Sheet Music: Free Printable Staff Paper for Piano',
+      'Free blank sheet music to print: piano staff paper with both clefs, treble, bass or no clef, in three sizes, with or without bar lines. No sign-up.',
+      f'''<h1>Blank sheet music</h1>
+<p class="muted">Pick a staff and a size, then print as many pages as you like. Free, with no sign-up.</p>
+{tool('maker blank', 'blank.js')}
+<h2>Which one to pick</h2>
+<ul class="rows">
+<li><b>Piano, both clefs:</b> for music with two hands. The top staff is for higher notes, the bottom one for lower notes.</li>
+<li><b>Treble or bass:</b> for one hand, a melody or note writing practice.</li>
+<li><b>No clef:</b> to practice drawing the clefs, or for another clef.</li>
+<li><b>Large:</b> for young children and first tries. Small fits the most music on a page.</li>
+</ul>
+<h2>Save it as a PDF</h2>
+<p>Press Print, then choose Save as PDF where you would pick the printer. On an iPhone, open the preview and share it to Files.</p>
+<h2>Writing notes helps you read them</h2>
+<p>Copy four bars of a song you like by hand. You have to look at every line and space, and that’s the same skill you need for reading. If you want notes already on the page, use the <a href="note-naming-worksheets.html">note naming worksheets</a>.</p>
+{get('Now read some music')}''')
 
 # ---------------------------------------------------------------- other apps
 # Every fact about another app comes from its own App Store page or website. Check them all again before changing CHECKED.
